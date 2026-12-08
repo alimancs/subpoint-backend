@@ -20,7 +20,7 @@ export async function signin_user(username:string, password:string):Promise<{ref
     const user = isUsernameEmail ? await db.orm.public.User.where({email:normalizedEmail}).first():
     await db.orm.public.User.where({phone:normalizeNigerianPhone(username.trim())}).first();
     if (!user) {
-        return {refresh_token:null, access_token:null, message:isUsernameEmail?"Invalid email address":"Invalid phone"};
+        return {refresh_token:null, access_token:null, message:isUsernameEmail?"Invalid email address or password":"Invalid phone or password"};
     };
 
     const hashedPassword = user.password;
