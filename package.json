@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "contract:emit": "prisma contract emit",
     "dev": "tsx watch src/server.ts",
-     "build": "tsup src/server.ts --format esm --target node20 --out-dir dist",
+     "build": "prisma contract emit && tsc",
     "start": "node dist/server.js",
     "prisma:emit": "prisma contract emit",
     "prisma:migrate": "prisma migration plan --name add-feature && prisma db migrate",
