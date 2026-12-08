@@ -3,10 +3,15 @@ model User {
   id             String        @id @onCreate(cuid(2))
   email          String        @unique
   password       String
-  name           String
+  fullName           String
   phone          String @unique
   role           Role          @default(USER)
-  status AccountStatus @default(ACTIVE)
+  status AccountStatus @default(UNVERIFIED)
+
+  acceptedTerms Boolean
+  acceptedTermsAt      DateTime      @default(now())
+  marketingOptIn Boolean @default(false)
+
   emailVerified  Boolean       @default(false)
   transactions   Transaction[]
   sessions Session[]
@@ -33,6 +38,35 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
 
+}
+
+enum VerificationPurpose {
+  SIGN_UP
+  LOGIN
+  RESET_PASSWORD
+  CHANGE_EMAIL
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+}
+
+model EmailVerification {
+  id String @id @onCreate(cuid(2))
+  email String @unique
+  otpHash String
+  purpose VerificationPurpose @default(SIGN_UP)
+  verified Boolean @default(false)
+  expiresAt DateTime?
+  attempts Int @default(0)
+  provider AuthProvider @default(EMAIL)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([email])
 }
 
 model Transaction {
@@ -64,6 +98,7 @@ enum AccountStatus {
   ACTIVE
   INACTIVE
   BLOCKED
+  UNVERIFIED
 }
 
 enum TransactionStatus {

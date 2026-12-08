@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'35002c7358fa5eee4658ad74170c208949d5bb8953c8531a60a85205ada128f7'>;
+  StorageHashBase<'b1f33997968f6be212969f369392ccb438be5474dda515aa716e3ac55ef1256f'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bc99b2edca66ff23dd749dc173f849c34407637a34fa5b95e80f6c0f2106ab6b'>;
+  ExecutionHashBase<'aa28deed0d1ddbd8d8ec102956bdf8e017e30286bcce4cc1d15fa626a77161d5'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -273,6 +273,16 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly EmailVerification: {
+        readonly provider: {
+          readonly output: 'EMAIL' | 'GOOGLE' | 'APPLE';
+          readonly input: 'EMAIL' | 'GOOGLE' | 'APPLE';
+        };
+        readonly purpose: {
+          readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+          readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+        };
+      };
       readonly Transaction: {
         readonly status: {
           readonly output: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REVERSED';
@@ -288,8 +298,8 @@ type FieldTypeOverrides = {
       readonly User: {
         readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
         readonly status: {
-          readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
-          readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+          readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
+          readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
         };
       };
     };
@@ -313,6 +323,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly EmailVerification: {
+      readonly provider: {
+        readonly output: 'EMAIL' | 'GOOGLE' | 'APPLE';
+        readonly input: 'EMAIL' | 'GOOGLE' | 'APPLE';
+      };
+      readonly purpose: {
+        readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+        readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+      };
+    };
     readonly Transaction: {
       readonly status: {
         readonly output: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REVERSED';
@@ -328,8 +348,8 @@ type ColumnTypeOverrides = {
     readonly User: {
       readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
       readonly status: {
-        readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
-        readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+        readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
+        readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
       };
     };
   };
@@ -350,6 +370,19 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_EmailVerification = {
+    attempts: FieldOutputTypes['public']['EmailVerification']['attempts'];
+    createdAt: FieldOutputTypes['public']['EmailVerification']['createdAt'];
+    email: FieldOutputTypes['public']['EmailVerification']['email'];
+    expiresAt: FieldOutputTypes['public']['EmailVerification']['expiresAt'];
+    id: FieldOutputTypes['public']['EmailVerification']['id'];
+    otpHash: FieldOutputTypes['public']['EmailVerification']['otpHash'];
+    provider: FieldOutputTypes['public']['EmailVerification']['provider'];
+    purpose: FieldOutputTypes['public']['EmailVerification']['purpose'];
+    updatedAt: FieldOutputTypes['public']['EmailVerification']['updatedAt'];
+    verified: FieldOutputTypes['public']['EmailVerification']['verified'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
     expiresAt: FieldOutputTypes['public']['Session']['expiresAt'];
@@ -379,11 +412,14 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_User = {
+    acceptedTerms: FieldOutputTypes['public']['User']['acceptedTerms'];
+    acceptedTermsAt: FieldOutputTypes['public']['User']['acceptedTermsAt'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     emailVerified: FieldOutputTypes['public']['User']['emailVerified'];
+    fullName: FieldOutputTypes['public']['User']['fullName'];
     id: FieldOutputTypes['public']['User']['id'];
-    name: FieldOutputTypes['public']['User']['name'];
+    marketingOptIn: FieldOutputTypes['public']['User']['marketingOptIn'];
     password: FieldOutputTypes['public']['User']['password'];
     phone: FieldOutputTypes['public']['User']['phone'];
     role: FieldOutputTypes['public']['User']['role'];
@@ -397,6 +433,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    EmailVerification: Models.public_EmailVerification;
     Session: Models.public_Session;
     Transaction: Models.public_Transaction;
     User: Models.public_User;
@@ -421,6 +458,94 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly EmailVerification: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly otpHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'EMAIL'>;
+                  };
+                  readonly many: false;
+                };
+                readonly purpose: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'SIGN_UP'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly verified: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Session: {
               columns: {
                 readonly createdAt: {
@@ -632,6 +757,20 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly acceptedTerms: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly acceptedTermsAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -656,16 +795,26 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly fullName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly name: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                readonly marketingOptIn: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly password: {
@@ -696,7 +845,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'UNVERIFIED'>;
                   };
                   readonly many: false;
                 };
@@ -720,7 +869,11 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly AccountStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['ACTIVE', 'INACTIVE', 'BLOCKED'];
+              readonly values: readonly ['ACTIVE', 'INACTIVE', 'BLOCKED', 'UNVERIFIED'];
+            };
+            readonly AuthProvider: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['EMAIL', 'GOOGLE', 'APPLE'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -741,6 +894,10 @@ type ContractBase = Omit<
                 'WALLET_FUNDING',
               ];
             };
+            readonly VerificationPurpose: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL'];
+            };
           };
         };
       };
@@ -752,6 +909,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly EmailVerification: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'EmailVerification';
+    };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly Transaction: {
       readonly namespace: 'public' & NamespaceId;
@@ -763,6 +924,79 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly EmailVerification: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly otpHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly purpose: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly verified: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'EmailVerification';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly otpHash: { readonly column: 'otpHash' };
+                readonly provider: { readonly column: 'provider' };
+                readonly purpose: { readonly column: 'purpose' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly verified: { readonly column: 'verified' };
+              };
+            };
+          };
           readonly Session: {
             readonly fields: {
               readonly createdAt: {
@@ -931,6 +1165,18 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly acceptedTerms: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly acceptedTermsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -947,13 +1193,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly fullName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly name: {
+              readonly marketingOptIn: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly password: {
                 readonly nullable: false;
@@ -1008,11 +1258,14 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly acceptedTerms: { readonly column: 'acceptedTerms' };
+                readonly acceptedTermsAt: { readonly column: 'acceptedTermsAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly emailVerified: { readonly column: 'emailVerified' };
+                readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
+                readonly marketingOptIn: { readonly column: 'marketingOptIn' };
                 readonly password: { readonly column: 'password' };
                 readonly phone: { readonly column: 'phone' };
                 readonly role: { readonly column: 'role' };
@@ -1029,6 +1282,15 @@ type ContractBase = Omit<
               { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
               { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
               { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
+              { readonly name: 'UNVERIFIED'; readonly value: 'UNVERIFIED' },
+            ];
+          };
+          readonly AuthProvider: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
+              { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
+              { readonly name: 'APPLE'; readonly value: 'APPLE' },
             ];
           };
           readonly Role: {
@@ -1058,12 +1320,27 @@ type ContractBase = Omit<
               { readonly name: 'WALLET_FUNDING'; readonly value: 'WALLET_FUNDING' },
             ];
           };
+          readonly VerificationPurpose: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SIGN_UP'; readonly value: 'SIGN_UP' },
+              { readonly name: 'LOGIN'; readonly value: 'LOGIN' },
+              { readonly name: 'RESET_PASSWORD'; readonly value: 'RESET_PASSWORD' },
+              { readonly name: 'CHANGE_EMAIL'; readonly value: 'CHANGE_EMAIL' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly AccountStatus: readonly [
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
             { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
             { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
+            { readonly name: 'UNVERIFIED'; readonly value: 'UNVERIFIED' },
+          ];
+          readonly AuthProvider: readonly [
+            { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
+            { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
+            { readonly name: 'APPLE'; readonly value: 'APPLE' },
           ];
           readonly Role: readonly [
             { readonly name: 'USER'; readonly value: 'USER' },
@@ -1082,6 +1359,12 @@ type ContractBase = Omit<
             { readonly name: 'ELECTRICITY'; readonly value: 'ELECTRICITY' },
             { readonly name: 'EDUCATION'; readonly value: 'EDUCATION' },
             { readonly name: 'WALLET_FUNDING'; readonly value: 'WALLET_FUNDING' },
+          ];
+          readonly VerificationPurpose: readonly [
+            { readonly name: 'SIGN_UP'; readonly value: 'SIGN_UP' },
+            { readonly name: 'LOGIN'; readonly value: 'LOGIN' },
+            { readonly name: 'RESET_PASSWORD'; readonly value: 'RESET_PASSWORD' },
+            { readonly name: 'CHANGE_EMAIL'; readonly value: 'CHANGE_EMAIL' },
           ];
         };
       };
@@ -1114,6 +1397,31 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'EmailVerification';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'EmailVerification';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {

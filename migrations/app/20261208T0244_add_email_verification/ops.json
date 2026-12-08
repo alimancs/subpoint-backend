@@ -1,0 +1,99 @@
+[
+  {
+    "id": "table.EmailVerification",
+    "label": "Create table \"EmailVerification\"",
+    "summary": "Creates table \"EmailVerification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"EmailVerification\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"EmailVerification\"",
+        "sql": "CREATE TABLE \"public\".\"EmailVerification\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"expiresAt\" timestamptz(3),\n  \"id\" text NOT NULL,\n  \"otpHash\" text NOT NULL,\n  \"provider\" text DEFAULT 'EMAIL' NOT NULL,\n  \"purpose\" text DEFAULT 'SIGN_UP' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"verified\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"EmailVerification_provider_check_54adbe83\" CHECK (\"provider\" IN ('EMAIL', 'GOOGLE', 'APPLE')),\n  CONSTRAINT \"EmailVerification_purpose_check_f7a78e88\" CHECK (\"purpose\" IN ('SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"EmailVerification\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"EmailVerification\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.EmailVerification.EmailVerification_email_key",
+    "label": "Add unique constraint on \"EmailVerification\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "EmailVerification_email_key",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerification_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_email_key",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerification_email_key\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"EmailVerification_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ADD CONSTRAINT \"EmailVerification_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"EmailVerification_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "EmailVerification_email_key",
+          "public",
+          "\"public\".\"EmailVerification\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  }
+]

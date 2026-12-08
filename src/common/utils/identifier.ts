@@ -13,7 +13,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * with optional spaces, dashes, or parentheses.
  * Returns null if the input cannot be a valid Nigerian mobile number.
  */
-function normalizeNigerianPhone(raw: string): string | null {
+export function normalizeNigerianPhone(raw: string): string | null {
   // Strip everything except digits and a leading +
   const hasPlus = raw.trim().startsWith("+");
   const digits = raw.replace(/\D/g, "");
