@@ -144,6 +144,10 @@
               {
                 "name": "CHANGE_EMAIL",
                 "value": "CHANGE_EMAIL"
+              },
+              {
+                "name": "DELETE_ACCOUNT",
+                "value": "DELETE_ACCOUNT"
               }
             ]
           }
@@ -225,6 +229,13 @@
                   "plane": "domain"
                 }
               },
+              "token": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -269,6 +280,9 @@
                 },
                 "purpose": {
                   "column": "purpose"
+                },
+                "token": {
+                  "column": "token"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -671,6 +685,13 @@
                   "plane": "domain"
                 }
               },
+              "transactionPin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -752,6 +773,9 @@
                 "status": {
                   "column": "status"
                 },
+                "transactionPin": {
+                  "column": "transactionPin"
+                },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
@@ -777,8 +801,8 @@
                   "prefix": "EmailVerification_provider_check"
                 },
                 {
-                  "expression": "\"purpose\" IN ('SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL')",
-                  "name": "EmailVerification_purpose_check_f7a78e88",
+                  "expression": "\"purpose\" IN ('SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL', 'DELETE_ACCOUNT')",
+                  "name": "EmailVerification_purpose_check_80a5dfa4",
                   "prefix": "EmailVerification_purpose_check"
                 }
               ],
@@ -856,6 +880,11 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "token": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1284,6 +1313,11 @@
                     "plane": "storage"
                   }
                 },
+                "transactionPin": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1365,7 +1399,8 @@
                 "SIGN_UP",
                 "LOGIN",
                 "RESET_PASSWORD",
-                "CHANGE_EMAIL"
+                "CHANGE_EMAIL",
+                "DELETE_ACCOUNT"
               ]
             }
           }
@@ -1374,7 +1409,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b1f33997968f6be212969f369392ccb438be5474dda515aa716e3ac55ef1256f"
+    "storageHash": "234a8cf9c03365e7923cb8dd2c1c0b03cb62dfd17bd9d178d5a110442c1d0f91"
   },
   "execution": {
     "executionHash": "aa28deed0d1ddbd8d8ec102956bdf8e017e30286bcce4cc1d15fa626a77161d5",

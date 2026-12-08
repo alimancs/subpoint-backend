@@ -6,3 +6,9 @@ export type SignUpPayload = {
  acceptedTerms: boolean;
  marketingOptIn: boolean;
 }
+
+export type VerificationsPurpose = "SIGN_UP"
+  | "LOGIN"
+  | "RESET_PASSWORD"
+  | "CHANGE_EMAIL"
+  | "DELETE_ACCOUNT"

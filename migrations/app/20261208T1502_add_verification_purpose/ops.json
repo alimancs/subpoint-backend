@@ -1,0 +1,99 @@
+[
+  {
+    "id": "dropCheckConstraint.EmailVerification.EmailVerification_purpose_check_f7a78e88",
+    "label": "Drop check constraint \"EmailVerification_purpose_check_f7a78e88\" on \"EmailVerification\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "EmailVerification_purpose_check_f7a78e88",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerification_purpose_check_f7a78e88\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_purpose_check_f7a78e88",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"EmailVerification_purpose_check_f7a78e88\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"EmailVerification_purpose_check_f7a78e88\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" DROP CONSTRAINT \"EmailVerification_purpose_check_f7a78e88\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"EmailVerification_purpose_check_f7a78e88\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_purpose_check_f7a78e88",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerification_purpose_check_f7a78e88\" on \"EmailVerification\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.EmailVerification.EmailVerification_purpose_check_80a5dfa4",
+    "label": "Add check constraint \"EmailVerification_purpose_check_80a5dfa4\" on \"EmailVerification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "EmailVerification_purpose_check_80a5dfa4",
+        "table": "EmailVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"EmailVerification_purpose_check_80a5dfa4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "EmailVerification_purpose_check_80a5dfa4",
+          "public",
+          "\"public\".\"EmailVerification\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"EmailVerification_purpose_check_80a5dfa4\" on \"EmailVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"EmailVerification_purpose_check_80a5dfa4\"",
+        "sql": "ALTER TABLE \"public\".\"EmailVerification\" ADD CONSTRAINT \"EmailVerification_purpose_check_80a5dfa4\" CHECK (\"purpose\" IN ('SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL', 'DELETE_ACCOUNT'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"EmailVerification_purpose_check_80a5dfa4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "EmailVerification_purpose_check_80a5dfa4",
+          "public",
+          "\"public\".\"EmailVerification\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b1f33997968f6be212969f369392ccb438be5474dda515aa716e3ac55ef1256f'>;
+  StorageHashBase<'234a8cf9c03365e7923cb8dd2c1c0b03cb62dfd17bd9d178d5a110442c1d0f91'>;
 export type ExecutionHash =
   ExecutionHashBase<'aa28deed0d1ddbd8d8ec102956bdf8e017e30286bcce4cc1d15fa626a77161d5'>;
 export type ProfileHash =
@@ -279,8 +279,10 @@ type FieldTypeOverrides = {
           readonly input: 'EMAIL' | 'GOOGLE' | 'APPLE';
         };
         readonly purpose: {
-          readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
-          readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+          readonly output:
+            'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
+          readonly input:
+            'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
         };
       };
       readonly Transaction: {
@@ -329,8 +331,8 @@ type ColumnTypeOverrides = {
         readonly input: 'EMAIL' | 'GOOGLE' | 'APPLE';
       };
       readonly purpose: {
-        readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
-        readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL';
+        readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
+        readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
       };
     };
     readonly Transaction: {
@@ -379,6 +381,7 @@ export namespace Models {
     otpHash: FieldOutputTypes['public']['EmailVerification']['otpHash'];
     provider: FieldOutputTypes['public']['EmailVerification']['provider'];
     purpose: FieldOutputTypes['public']['EmailVerification']['purpose'];
+    token: FieldOutputTypes['public']['EmailVerification']['token'];
     updatedAt: FieldOutputTypes['public']['EmailVerification']['updatedAt'];
     verified: FieldOutputTypes['public']['EmailVerification']['verified'];
     readonly [RelationKeys]?: never;
@@ -424,6 +427,7 @@ export namespace Models {
     phone: FieldOutputTypes['public']['User']['phone'];
     role: FieldOutputTypes['public']['User']['role'];
     status: FieldOutputTypes['public']['User']['status'];
+    transactionPin: FieldOutputTypes['public']['User']['transactionPin'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     sessions: public_Session[];
     transactions: public_Transaction[];
@@ -521,6 +525,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'SIGN_UP'>;
                   };
+                  readonly many: false;
+                };
+                readonly token: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -849,6 +859,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly transactionPin: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -896,7 +912,13 @@ type ContractBase = Omit<
             };
             readonly VerificationPurpose: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['SIGN_UP', 'LOGIN', 'RESET_PASSWORD', 'CHANGE_EMAIL'];
+              readonly values: readonly [
+                'SIGN_UP',
+                'LOGIN',
+                'RESET_PASSWORD',
+                'CHANGE_EMAIL',
+                'DELETE_ACCOUNT',
+              ];
             };
           };
         };
@@ -966,6 +988,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly token: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -992,6 +1018,7 @@ type ContractBase = Omit<
                 readonly otpHash: { readonly column: 'otpHash' };
                 readonly provider: { readonly column: 'provider' };
                 readonly purpose: { readonly column: 'purpose' };
+                readonly token: { readonly column: 'token' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly verified: { readonly column: 'verified' };
               };
@@ -1221,6 +1248,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly transactionPin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1270,6 +1301,7 @@ type ContractBase = Omit<
                 readonly phone: { readonly column: 'phone' };
                 readonly role: { readonly column: 'role' };
                 readonly status: { readonly column: 'status' };
+                readonly transactionPin: { readonly column: 'transactionPin' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -1327,6 +1359,7 @@ type ContractBase = Omit<
               { readonly name: 'LOGIN'; readonly value: 'LOGIN' },
               { readonly name: 'RESET_PASSWORD'; readonly value: 'RESET_PASSWORD' },
               { readonly name: 'CHANGE_EMAIL'; readonly value: 'CHANGE_EMAIL' },
+              { readonly name: 'DELETE_ACCOUNT'; readonly value: 'DELETE_ACCOUNT' },
             ];
           };
         };
@@ -1365,6 +1398,7 @@ type ContractBase = Omit<
             { readonly name: 'LOGIN'; readonly value: 'LOGIN' },
             { readonly name: 'RESET_PASSWORD'; readonly value: 'RESET_PASSWORD' },
             { readonly name: 'CHANGE_EMAIL'; readonly value: 'CHANGE_EMAIL' },
+            { readonly name: 'DELETE_ACCOUNT'; readonly value: 'DELETE_ACCOUNT' },
           ];
         };
       };

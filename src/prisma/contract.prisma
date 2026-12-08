@@ -2,7 +2,10 @@
 model User {
   id             String        @id @onCreate(cuid(2))
   email          String        @unique
+
   password       String
+  transactionPin String?
+
   fullName           String
   phone          String @unique
   role           Role          @default(USER)
@@ -45,6 +48,7 @@ enum VerificationPurpose {
   LOGIN
   RESET_PASSWORD
   CHANGE_EMAIL
+  DELETE_ACCOUNT
 }
 
 enum AuthProvider {
@@ -57,6 +61,7 @@ model EmailVerification {
   id String @id @onCreate(cuid(2))
   email String @unique
   otpHash String
+  token String
   purpose VerificationPurpose @default(SIGN_UP)
   verified Boolean @default(false)
   expiresAt DateTime?

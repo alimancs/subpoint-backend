@@ -73,3 +73,12 @@ export async function verifyAccessToken(token:string):Promise<{userId:string, se
 
     return {userId, sessionId};
 }
+
+
+/** Deterministic token derived from a string. Same input → same token, always. */
+export function tokenFromString(input: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(input.trim().toLowerCase())
+    .digest("hex");
+}

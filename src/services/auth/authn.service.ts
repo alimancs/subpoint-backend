@@ -1,5 +1,5 @@
 import { isEmail, normalizeNigerianPhone, parseIdentifier } from "../../common/utils/identifier";
-import { generateSessionTokens } from "../../lib/auth/token";
+import { generateSessionTokens, tokenFromString } from "../../lib/auth/token";
 import { SignUpPayload } from "../../lib/auth/types";
 import { sendOtpEmailService } from "../../lib/email/client";
 import { db } from "../../prisma/db";
@@ -16,7 +16,8 @@ export async function signin_user(username:string, password:string):Promise<{ref
     };
 
     const isUsernameEmail = isEmail(username.trim());
-    const user = isUsernameEmail ? await db.orm.public.User.where({email:username}).first():
+    const normalizedEmail = username.trim().toLowerCase();
+    const user = isUsernameEmail ? await db.orm.public.User.where({email:normalizedEmail}).first():
     await db.orm.public.User.where({phone:normalizeNigerianPhone(username.trim())}).first();
     if (!user) {
         return {refresh_token:null, access_token:null, message:isUsernameEmail?"Invalid email address":"Invalid phone"};
@@ -65,10 +66,10 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
             message:"Invalid or missing field"
         }
     };
-    if (!email) {
+    if (!email && !isEmail(email)) {
         return {
             success:false, 
-            fieldErrors:[{"email":"Email field required"}],
+            fieldErrors:[{"email":"A valid email required"}],
             message:"Invalid or missing field"
         }
     };
@@ -87,8 +88,8 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
             message:"Invalid or missing field"
         }
     };
-
-    const userWithEmailExist = await db.orm.public.User.where({email}).first();
+    const normalizedEmail = email.trim().toLowerCase();
+    const userWithEmailExist = await db.orm.public.User.where({email:normalizedEmail}).first();
     if (userWithEmailExist && userWithEmailExist.status!=="UNVERIFIED") {
         return {
             success:false, 
@@ -109,7 +110,7 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
     const newUser = await db.orm.public.User.create({
         fullName:fullName.trim(),
         password:passwordHash,
-        email:email.trim(),
+        email:normalizedEmail,
         acceptedTerms,
         marketingOptIn,
         phone:normalizedPhone
@@ -125,14 +126,16 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
     const otpCode = `${Math.floor(100000 + Math.random() * 900000)}`;
     const otpHash = await bcrypt.hash(otpCode, 10);
     const expiresAt = new Date(Date.now()+10*60*1000);
+    const token = tokenFromString(expiresAt.toISOString()+email+otpHash);
     await db.orm.public.EmailVerification.create({
         otpHash,
         verified:false,
         attempts:0,
         expiresAt,
-        email:email.trim()
+        email:normalizedEmail,
+        token
     });
-    await sendOtpEmailService({otp:otpCode, email:email.trim(), purpose:"signup"});
+    await sendOtpEmailService({otp:otpCode, email:normalizedEmail, purpose:"signup"});
 
-    return {success:true, message:"Account setup successfull and sent otp", fieldErrors:[]}
-}
+    return {success:true, message:"Account setup successfull and otp sent", fieldErrors:[]}
+};

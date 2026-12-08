@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { env } from "../../config/env.config";
 import { BRAND, escapeHtml, renderEmailLayout } from "./layout";
+import { EmailServiceResult, OtpPurpose, SendEmailServiceParams, SendOtpEmailParams } from "./types";
 
 let cached: Transporter | undefined;
 
@@ -24,17 +25,6 @@ export function getTransporter(): Transporter {
   return cached;
 }
 
-export interface SendEmailServiceParams {
-  to: string;
-  title: string;
-  text: string;
-  htmlContent?: string;
-}
-
-export interface EmailServiceResult {
-  success: boolean;
-  message: string;
-}
 
 function renderPlainEmail(title: string, text: string): string {
   return renderEmailLayout(
@@ -66,19 +56,6 @@ export async function sendEmailService({
     console.error("Failed to send email:", message);
     return { success: false, message: "Failed to send email" };
   }
-}
-
-export type OtpPurpose =
-  | "signup"
-  | "password-reset"
-  | "email-change"
-  | "password-change"
-  | "delete-account";
-
-export interface SendOtpEmailParams {
-  otp: string;
-  email: string;
-  purpose: OtpPurpose;
 }
 
 const purposeConfig: Record<
@@ -174,129 +151,6 @@ export async function sendOtpEmailService({
   return { success: true, message: `OTP email for ${purpose} sent successfully` };
 }
 
-export type KycStatus = "approved" | "rejected";
-
-export interface SendKycStatusEmailParams {
-  email: string;
-  name: string;
-  status: KycStatus;
-  reason?: string;
-  actionUrl?: string;
-}
-
-const kycStatusConfig: Record<
-  KycStatus,
-  { subject: string; heading: string; accentColor: string; ctaLabel: string }
-> = {
-  approved: {
-    subject: "Your Subpoint identity verification was approved",
-    heading: "You are verified",
-    accentColor: BRAND.success,
-    ctaLabel: "Go to your account",
-  },
-  rejected: {
-    subject: "Action needed: your Subpoint identity verification",
-    heading: "We could not verify your account",
-    accentColor: BRAND.danger,
-    ctaLabel: "Review your documents",
-  },
-};
-
-function renderKycHtml(params: SendKycStatusEmailParams): string {
-  const { name, status, reason, actionUrl } = params;
-  const config = kycStatusConfig[status];
-  const safeName = escapeHtml(name);
-  const safeReason = escapeHtml(
-    reason ?? "The submitted documents did not meet our verification requirements.",
-  );
-  const body =
-    status === "approved"
-      ? `
-        <h1 style="margin:0 0 12px; font-size:22px; line-height:1.3; color:${BRAND.text};">
-          ${config.heading}
-        </h1>
-        <p style="margin:0 0 24px; font-size:15px; line-height:1.6; color:${BRAND.muted};">
-          Hi ${safeName}, your identity verification has been approved. You can now access
-          the verified features available to your Subpoint account.
-        </p>`
-      : `
-        <h1 style="margin:0 0 12px; font-size:22px; line-height:1.3; color:${BRAND.text};">
-          ${config.heading}
-        </h1>
-        <p style="margin:0 0 20px; font-size:15px; line-height:1.6; color:${BRAND.muted};">
-          Hi ${safeName}, we reviewed the documents you submitted and were unable to verify
-          your identity this time.
-        </p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:16px; margin-bottom:24px;">
-          <tr>
-            <td style="font-size:13px; line-height:1.6; color:#7F1D1D;">
-              <strong>Reason:</strong> ${safeReason}
-            </td>
-          </tr>
-        </table>
-        <p style="margin:0 0 24px; font-size:15px; line-height:1.6; color:${BRAND.text};">
-          Please review and resubmit your documents.
-        </p>`;
-
-  const action = actionUrl
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 8px;">
-         <tr>
-           <td style="border-radius:8px; background-color:${config.accentColor};">
-             <a href="${escapeHtml(actionUrl)}" style="display:inline-block; padding:12px 28px; font-size:14px; font-weight:600; color:#FFFFFF; text-decoration:none;">
-               ${config.ctaLabel}
-             </a>
-           </td>
-         </tr>
-       </table>`
-    : "";
-
-  return renderEmailLayout(config.subject, `${body}${action}`);
-}
-
-function renderKycText(params: SendKycStatusEmailParams): string {
-  const { name, status, reason, actionUrl } = params;
-  const config = kycStatusConfig[status];
-
-  if (status === "approved") {
-    return `${config.heading}
-
-Hi ${name}, your identity verification has been approved. You can now access the verified features available to your Subpoint account.
-${actionUrl ? `\n${config.ctaLabel}: ${actionUrl}\n` : ""}
-The Subpoint Team`;
-  }
-
-  return `${config.heading}
-
-Hi ${name}, we reviewed the documents you submitted and were unable to verify your identity this time.
-
-Reason: ${reason ?? "The submitted documents did not meet our verification requirements."}
-
-Please review and resubmit your documents.
-${actionUrl ? `\n${config.ctaLabel}: ${actionUrl}\n` : ""}
-The Subpoint Team`;
-}
-
-export async function sendKycStatusEmailService(
-  params: SendKycStatusEmailParams,
-): Promise<EmailServiceResult> {
-  const config = kycStatusConfig[params.status];
-  const result = await sendEmailService({
-    to: params.email,
-    title: config.subject,
-    text: renderKycText(params),
-    htmlContent: renderKycHtml(params),
-  });
-
-  if (!result.success) {
-    console.warn(`KYC ${params.status} email failed to send to ${params.email}`);
-    return { success: false, message: `KYC ${params.status} email not sent` };
-  }
-
-  return {
-    success: true,
-    message: `KYC ${params.status} email sent successfully`,
-  };
-}
 
 /** Call once at server startup (not per-request). Returns true if SMTP handshake succeeds. */
 export async function verifyEmailConnection(): Promise<boolean> {
