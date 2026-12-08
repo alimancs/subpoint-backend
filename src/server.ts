@@ -1,12 +1,15 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/env.config';
 import { verifyEmailConnection } from './lib/email/client';
 import routes from "./routes/index.route";
 
 const app = express();
+const port = process.env.PORT ?? 5000;
 
 // Security middleware
 app.use(helmet());
@@ -37,8 +40,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 
 const start = async () => {
   await verifyEmailConnection();
-  app.listen(env.PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${env.PORT}`);
+  app.listen(port, () => {
+    console.log(`🚀 Server running on http://localhost:${port}`);
   });
 };
 
