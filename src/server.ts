@@ -5,6 +5,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import compression from "compression";
+import cookieParser from "cookie-parser";
 import { verifyEmailConnection } from './lib/email/client.js';
 import routes from "./routes/index.route.js";
 
@@ -12,9 +14,25 @@ const app = express();
 const port = process.env.PORT ?? 5000;
 
 // Security middleware
+app.set("trust proxy", 1);
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') || '*' }));
-app.use(express.json());
+
+app.use(
+  helmet.contentSecurityPolicy({
+    directives: { defaultSrc: "'self'", scriptSrc: "'self'" },
+  })
+);
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN?.split(',') || '*',
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "QUERY"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+app.use(compression());
+app.use(cookieParser());
+
 
 // Rate limiting (stricter for auth endpoints)
 const globalLimiter = rateLimit({
@@ -22,6 +40,9 @@ const globalLimiter = rateLimit({
   max: 100,
 });
 app.use(globalLimiter);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api/v1/', routes);
