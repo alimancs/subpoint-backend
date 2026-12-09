@@ -24,7 +24,7 @@ export async function signin(req:Request, res:Response) {
             path: '/api/v1/auth/refresh',
             maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
         });
-        return res.status(201).json({sucess:true, session});
+        return res.status(200).json({sucess:true, session});
     } catch(err:any) {
         console.error("Process error:", err?.message || err || "Unknown error");
         res.status(500).json({ message: "Internal server error" });

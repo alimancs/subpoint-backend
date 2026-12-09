@@ -9,7 +9,7 @@ export async function signup(req:Request, res:Response) {
         if (!creation.success) {
             return res.status(400).json(creation);
         }
-        return res.status(201).json(creation);
+        return res.status(200).json(creation);
     } catch(err:any) {
         console.error("Process error:", err?.message || err || "Unknown error");
         res.status(500).json({ message: "Internal server error" });
@@ -23,7 +23,7 @@ export async function signupSetTransactionPin(req:Request, res:Response) {
         if (!set.success) {
             return res.status(400).json(set);
         }
-        return res.status(201).json(set);
+        return res.status(200).json(set);
     } catch(err:any) {
         console.error("Process error:", err?.message || err || "Unknown error");
         res.status(500).json({ message: "Internal server error" });
