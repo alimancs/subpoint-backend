@@ -8,7 +8,7 @@
     "contract:emit": "prisma contract emit",
     "dev": "tsx watch src/server.ts",
      "build": "prisma contract emit && tsc",
-    "start": "node dist/server.js",
+    "start": "node dist/src/server.js",
     "prisma:emit": "prisma contract emit",
     "prisma:migrate": "prisma migration plan --name add-feature && prisma db migrate",
     "prisma:studio": "prisma studio"

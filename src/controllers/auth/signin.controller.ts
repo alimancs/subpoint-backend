@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { signin_user } from "../../services/auth/authn.service";
+import { signin_user } from "../../services/auth/authn.service.js";
 
 export async function signin(req:Request, res:Response) {
     try {

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import { db } from "../../prisma/db";
+import { db } from "../../prisma/db.js";
 
 // Generate strong secrets (store in env variables)
 const ACCESS_SECRET = process.env.ACCESS_TOKEN_SECRET;

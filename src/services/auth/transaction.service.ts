@@ -1,5 +1,5 @@
-import { isEmail } from "../../common/utils/identifier";
-import { db } from "../../prisma/db";
+import { isEmail } from "../../common/utils/identifier.js";
+import { db } from "../../prisma/db.js";
 import bcrypt from "bcryptjs";
 
 export async function set_user_transaction_pin(token:string, email:string, pin:string):Promise<{success:boolean, message:string}>{

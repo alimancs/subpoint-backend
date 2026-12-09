@@ -1,9 +1,9 @@
-import { isEmail } from "../../common/utils/identifier";
-import { tokenFromString } from "../../lib/auth/token";
-import { VerificationsPurpose } from "../../lib/auth/types";
-import { sendOtpEmailService } from "../../lib/email/client";
-import { OtpPurpose } from "../../lib/email/types";
-import { db } from "../../prisma/db";
+import { isEmail } from "../../common/utils/identifier.js";
+import { tokenFromString } from "../../lib/auth/token.js";
+import { VerificationsPurpose } from "../../lib/auth/types.js";
+import { sendOtpEmailService } from "../../lib/email/client.js";
+import { OtpPurpose } from "../../lib/email/types.js";
+import { db } from "../../prisma/db.js";
 import bcrypt from "bcryptjs";
 
 const verification_purpose:Record<OtpPurpose, VerificationsPurpose> = {
@@ -77,7 +77,7 @@ export async function verify_otp(email:string, otp:string):Promise<{success:bool
     if (!emailVerification) {
         return {
             success:false,
-            message:"Invalid email verification session, please retry",
+            message:"Invalid email verification session, please restart session",
             token:null
         }
     }

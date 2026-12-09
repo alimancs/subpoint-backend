@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { send_otp, verify_otp } from "../../services/auth/otp.service";
+import { send_otp, verify_otp } from "../../services/auth/otp.service.js";
 
 export async function sendSignupOtp(req:Request, res:Response) {
     try {

@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { signin } from "../controllers/auth/signin.controller";
-import { signup, signupSetTransactionPin } from "../controllers/auth/signup.controller";
-import { sendSignupOtp, verifyOtp } from "../controllers/auth/otp.controller";
+import { signin } from "../controllers/auth/signin.controller.js";
+import { signup, signupSetTransactionPin } from "../controllers/auth/signup.controller.js";
+import { sendSignupOtp, verifyOtp } from "../controllers/auth/otp.controller.js";
 
 const route = Router();
 

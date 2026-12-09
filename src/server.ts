@@ -5,8 +5,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { verifyEmailConnection } from './lib/email/client';
-import routes from "./routes/index.route";
+import { verifyEmailConnection } from './lib/email/client.js';
+import routes from "./routes/index.route.js";
 
 const app = express();
 const port = process.env.PORT ?? 5000;

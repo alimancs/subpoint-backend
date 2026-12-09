@@ -2,7 +2,8 @@
   "compilerOptions": {
 
     "target": "es2020",
-    "module":"preserve",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "rootDir": "./",
     "outDir": "./dist",
     "strict": true,

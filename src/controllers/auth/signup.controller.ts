@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { create_user } from "../../services/auth/authn.service";
-import { set_user_transaction_pin } from "../../services/auth/transaction.service";
+import { create_user } from "../../services/auth/authn.service.js";
+import { set_user_transaction_pin } from "../../services/auth/transaction.service.js";
 
 export async function signup(req:Request, res:Response) {
     try {

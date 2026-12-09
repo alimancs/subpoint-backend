@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
-import { env } from "../../config/env.config";
-import { BRAND, escapeHtml, renderEmailLayout } from "./layout";
-import { EmailServiceResult, OtpPurpose, SendEmailServiceParams, SendOtpEmailParams } from "./types";
+import { env } from "../../config/env.config.js";
+import { BRAND, escapeHtml, renderEmailLayout } from "./layout.js";
+import { EmailServiceResult, OtpPurpose, SendEmailServiceParams, SendOtpEmailParams } from "./types.js";
 
 let cached: Transporter | undefined;
 

@@ -1,8 +1,8 @@
-import { isEmail, normalizeNigerianPhone, parseIdentifier } from "../../common/utils/identifier";
-import { generateSessionTokens, tokenFromString } from "../../lib/auth/token";
-import { SignUpPayload } from "../../lib/auth/types";
-import { sendOtpEmailService } from "../../lib/email/client";
-import { db } from "../../prisma/db";
+import { isEmail, normalizeNigerianPhone, parseIdentifier } from "../../common/utils/identifier.js";
+import { generateSessionTokens, tokenFromString } from "../../lib/auth/token.js";
+import { SignUpPayload } from "../../lib/auth/types.js";
+import { sendOtpEmailService } from "../../lib/email/client.js";
+import { db } from "../../prisma/db.js";
 import bcrypt from "bcryptjs";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
