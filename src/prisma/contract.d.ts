@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'234a8cf9c03365e7923cb8dd2c1c0b03cb62dfd17bd9d178d5a110442c1d0f91'>;
+  StorageHashBase<'7e572ddd651154292928b3c31f0ab2e8583d7d99207ecf8721a6573ff0b63e45'>;
 export type ExecutionHash =
-  ExecutionHashBase<'aa28deed0d1ddbd8d8ec102956bdf8e017e30286bcce4cc1d15fa626a77161d5'>;
+  ExecutionHashBase<'ccc08df213f7a64517aae587eb136b071402eb9e49bb545c07ff4e05e80e9f61'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -285,6 +285,12 @@ type FieldTypeOverrides = {
             'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
         };
       };
+      readonly Referral: {
+        readonly status: {
+          readonly output: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
+          readonly input: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
+        };
+      };
       readonly Transaction: {
         readonly status: {
           readonly output: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REVERSED';
@@ -333,6 +339,12 @@ type ColumnTypeOverrides = {
       readonly purpose: {
         readonly output: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
         readonly input: 'SIGN_UP' | 'LOGIN' | 'RESET_PASSWORD' | 'CHANGE_EMAIL' | 'DELETE_ACCOUNT';
+      };
+    };
+    readonly Referral: {
+      readonly status: {
+        readonly output: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
+        readonly input: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
       };
     };
     readonly Transaction: {
@@ -386,6 +398,19 @@ export namespace Models {
     verified: FieldOutputTypes['public']['EmailVerification']['verified'];
     readonly [RelationKeys]?: never;
   };
+  export type public_Referral = {
+    createdAt: FieldOutputTypes['public']['Referral']['createdAt'];
+    id: FieldOutputTypes['public']['Referral']['id'];
+    refereeId: FieldOutputTypes['public']['Referral']['refereeId'];
+    referrerId: FieldOutputTypes['public']['Referral']['referrerId'];
+    rewardKobo: FieldOutputTypes['public']['Referral']['rewardKobo'];
+    rewardedAt: FieldOutputTypes['public']['Referral']['rewardedAt'];
+    status: FieldOutputTypes['public']['Referral']['status'];
+    updatedAt: FieldOutputTypes['public']['Referral']['updatedAt'];
+    referee: public_User;
+    referrer: public_User;
+    readonly [RelationKeys]?: 'referee' | 'referrer';
+  };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
     expiresAt: FieldOutputTypes['public']['Session']['expiresAt'];
@@ -425,19 +450,23 @@ export namespace Models {
     marketingOptIn: FieldOutputTypes['public']['User']['marketingOptIn'];
     password: FieldOutputTypes['public']['User']['password'];
     phone: FieldOutputTypes['public']['User']['phone'];
+    referralCode: FieldOutputTypes['public']['User']['referralCode'];
     role: FieldOutputTypes['public']['User']['role'];
     status: FieldOutputTypes['public']['User']['status'];
     transactionPin: FieldOutputTypes['public']['User']['transactionPin'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    referralsMade: public_Referral[];
+    referredBy: public_Referral[];
     sessions: public_Session[];
     transactions: public_Transaction[];
-    readonly [RelationKeys]?: 'sessions' | 'transactions';
+    readonly [RelationKeys]?: 'referralsMade' | 'referredBy' | 'sessions' | 'transactions';
   };
 }
 
 export declare const models: {
   public: {
     EmailVerification: Models.public_EmailVerification;
+    Referral: Models.public_Referral;
     Session: Models.public_Session;
     Transaction: Models.public_Transaction;
     User: Models.public_User;
@@ -555,6 +584,114 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['email'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly Referral: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly refereeId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly referrerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rewardKobo: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly rewardedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['refereeId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Referral_createdAt_idx_9575dbd7';
+                  readonly prefix: 'Referral_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Referral_referrerId_idx_cac6d89f';
+                  readonly prefix: 'Referral_referrerId_idx';
+                  readonly columns: readonly ['referrerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Referral_referrerId_status_idx_ef77a1e1';
+                  readonly prefix: 'Referral_referrerId_status_idx';
+                  readonly columns: readonly ['referrerId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Referral';
+                    readonly columns: readonly ['referrerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Referral';
+                    readonly columns: readonly ['refereeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Session: {
               columns: {
@@ -839,6 +976,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly referralCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -877,6 +1020,7 @@ type ContractBase = Omit<
               uniques: readonly [
                 { readonly columns: readonly ['email'] },
                 { readonly columns: readonly ['phone'] },
+                { readonly columns: readonly ['referralCode'] },
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -890,6 +1034,10 @@ type ContractBase = Omit<
             readonly AuthProvider: {
               readonly kind: 'valueSet';
               readonly values: readonly ['EMAIL', 'GOOGLE', 'APPLE'];
+            };
+            readonly ReferralStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'COMPLETED', 'REWARDED', 'CANCELLED'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -935,6 +1083,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'EmailVerification';
     };
+    readonly Referral: { readonly namespace: 'public' & NamespaceId; readonly model: 'Referral' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly Transaction: {
       readonly namespace: 'public' & NamespaceId;
@@ -1021,6 +1170,88 @@ type ContractBase = Omit<
                 readonly token: { readonly column: 'token' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly verified: { readonly column: 'verified' };
+              };
+            };
+          };
+          readonly Referral: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly refereeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referrerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rewardKobo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rewardedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly referee: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['refereeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly referrer: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['referrerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Referral';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly refereeId: { readonly column: 'refereeId' };
+                readonly referrerId: { readonly column: 'referrerId' };
+                readonly rewardKobo: { readonly column: 'rewardKobo' };
+                readonly rewardedAt: { readonly column: 'rewardedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1240,6 +1471,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly referralCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1262,6 +1497,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly referralsMade: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Referral';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['referrerId'];
+                };
+              };
+              readonly referredBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Referral';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['refereeId'];
+                };
+              };
               readonly sessions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1299,6 +1556,7 @@ type ContractBase = Omit<
                 readonly marketingOptIn: { readonly column: 'marketingOptIn' };
                 readonly password: { readonly column: 'password' };
                 readonly phone: { readonly column: 'phone' };
+                readonly referralCode: { readonly column: 'referralCode' };
                 readonly role: { readonly column: 'role' };
                 readonly status: { readonly column: 'status' };
                 readonly transactionPin: { readonly column: 'transactionPin' };
@@ -1323,6 +1581,15 @@ type ContractBase = Omit<
               { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
               { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
               { readonly name: 'APPLE'; readonly value: 'APPLE' },
+            ];
+          };
+          readonly ReferralStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+              { readonly name: 'REWARDED'; readonly value: 'REWARDED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
           readonly Role: {
@@ -1374,6 +1641,12 @@ type ContractBase = Omit<
             { readonly name: 'EMAIL'; readonly value: 'EMAIL' },
             { readonly name: 'GOOGLE'; readonly value: 'GOOGLE' },
             { readonly name: 'APPLE'; readonly value: 'APPLE' },
+          ];
+          readonly ReferralStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+            { readonly name: 'REWARDED'; readonly value: 'REWARDED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
           readonly Role: readonly [
             { readonly name: 'USER'; readonly value: 'USER' },
@@ -1459,6 +1732,31 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'Referral';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Referral';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Session';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -1511,6 +1809,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'User';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'User';
+            readonly field: 'referralCode';
             readonly namespace: 'public';
           };
         },

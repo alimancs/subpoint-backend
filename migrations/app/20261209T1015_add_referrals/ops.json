@@ -1,0 +1,478 @@
+[
+  {
+    "id": "table.Referral",
+    "label": "Create table \"Referral\"",
+    "summary": "Creates table \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Referral\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Referral\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Referral\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Referral\"",
+        "sql": "CREATE TABLE \"public\".\"Referral\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"refereeId\" text NOT NULL,\n  \"referrerId\" text NOT NULL,\n  \"rewardKobo\" int4,\n  \"rewardedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Referral_status_check_8e8ee652\" CHECK (\"status\" IN ('PENDING', 'COMPLETED', 'REWARDED', 'CANCELLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Referral\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Referral\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Referral\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.User.referralCode",
+    "label": "Add column referralCode to User",
+    "summary": "Adds column referralCode to table User",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "referralCode",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"referralCode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "referralCode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"referralCode\" on \"User\""
+        }
+      },
+      {
+        "description": "ensure table \"User\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"User\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "User",
+            "column": "referralCode",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"referralCode\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"referralCode\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"referralCode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "referralCode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"referralCode\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"referralCode\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "referralCode",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"referralCode\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "referralCode",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Referral.Referral_refereeId_key",
+    "label": "Add unique constraint on \"Referral\" (refereeId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Referral_refereeId_key",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Referral_refereeId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Referral_refereeId_key",
+          "public",
+          "\"public\".\"Referral\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Referral_refereeId_key\" on \"Referral\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Referral_refereeId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Referral\" ADD CONSTRAINT \"Referral_refereeId_key\" UNIQUE (\"refereeId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Referral_refereeId_key\" exists on (refereeId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Referral_refereeId_key",
+          "public",
+          "\"public\".\"Referral\"",
+          "u",
+          "[\"refereeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_referralCode_key",
+    "label": "Add unique constraint on \"User\" (referralCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_referralCode_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_referralCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_referralCode_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_referralCode_key\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_referralCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_referralCode_key\" UNIQUE (\"referralCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"User_referralCode_key\" exists on (referralCode)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "User_referralCode_key",
+          "public",
+          "\"public\".\"User\"",
+          "u",
+          "[\"referralCode\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Referral.Referral_createdAt_idx_9575dbd7",
+    "label": "Create index \"Referral_createdAt_idx_9575dbd7\" on \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Referral_createdAt_idx_9575dbd7",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Referral_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Referral_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Referral_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"Referral_createdAt_idx_9575dbd7\" ON \"public\".\"Referral\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Referral_createdAt_idx_9575dbd7\" exists on \"Referral\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"Referral\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Referral.Referral_referrerId_idx_cac6d89f",
+    "label": "Create index \"Referral_referrerId_idx_cac6d89f\" on \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Referral_referrerId_idx_cac6d89f",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Referral_referrerId_idx_cac6d89f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_referrerId_idx_cac6d89f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Referral_referrerId_idx_cac6d89f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Referral_referrerId_idx_cac6d89f\"",
+        "sql": "CREATE INDEX \"Referral_referrerId_idx_cac6d89f\" ON \"public\".\"Referral\" (\"referrerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Referral_referrerId_idx_cac6d89f\" exists on \"Referral\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_referrerId_idx_cac6d89f\"",
+          "i",
+          "I",
+          "\"public\".\"Referral\"",
+          "btree",
+          "[\"referrerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Referral.Referral_referrerId_status_idx_ef77a1e1",
+    "label": "Create index \"Referral_referrerId_status_idx_ef77a1e1\" on \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Referral_referrerId_status_idx_ef77a1e1",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Referral_referrerId_status_idx_ef77a1e1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_referrerId_status_idx_ef77a1e1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Referral_referrerId_status_idx_ef77a1e1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Referral_referrerId_status_idx_ef77a1e1\"",
+        "sql": "CREATE INDEX \"Referral_referrerId_status_idx_ef77a1e1\" ON \"public\".\"Referral\" (\"referrerId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Referral_referrerId_status_idx_ef77a1e1\" exists on \"Referral\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Referral_referrerId_status_idx_ef77a1e1\"",
+          "i",
+          "I",
+          "\"public\".\"Referral\"",
+          "btree",
+          "[\"referrerId\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Referral.Referral_referrerId_fkey",
+    "label": "Add foreign key \"Referral_referrerId_fkey\" on \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Referral_referrerId_fkey",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Referral_referrerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Referral_referrerId_fkey",
+          "public",
+          "\"public\".\"Referral\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Referral_referrerId_fkey\" on \"Referral\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Referral_referrerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Referral\"\nADD CONSTRAINT \"Referral_referrerId_fkey\"\nFOREIGN KEY (\"referrerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Referral_referrerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Referral_referrerId_fkey",
+          "public",
+          "\"public\".\"Referral\"",
+          "f",
+          "[\"referrerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Referral.Referral_refereeId_fkey",
+    "label": "Add foreign key \"Referral_refereeId_fkey\" on \"Referral\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Referral_refereeId_fkey",
+        "table": "Referral"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Referral_refereeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Referral_refereeId_fkey",
+          "public",
+          "\"public\".\"Referral\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Referral_refereeId_fkey\" on \"Referral\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Referral_refereeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Referral\"\nADD CONSTRAINT \"Referral_refereeId_fkey\"\nFOREIGN KEY (\"refereeId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Referral_refereeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Referral_refereeId_fkey",
+          "public",
+          "\"public\".\"Referral\"",
+          "f",
+          "[\"refereeId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

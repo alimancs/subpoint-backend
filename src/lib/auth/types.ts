@@ -5,6 +5,7 @@ export type SignUpPayload = {
  password: string;
  acceptedTerms: boolean;
  marketingOptIn: boolean;
+ referralCode?:string;
 }
 
 export type VerificationsPurpose = "SIGN_UP"

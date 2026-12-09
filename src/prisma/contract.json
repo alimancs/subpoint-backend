@@ -8,6 +8,10 @@
       "model": "EmailVerification",
       "namespace": "public"
     },
+    "Referral": {
+      "model": "Referral",
+      "namespace": "public"
+    },
     "Session": {
       "model": "Session",
       "namespace": "public"
@@ -60,6 +64,27 @@
               {
                 "name": "APPLE",
                 "value": "APPLE"
+              }
+            ]
+          },
+          "ReferralStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "COMPLETED",
+                "value": "COMPLETED"
+              },
+              {
+                "name": "REWARDED",
+                "value": "REWARDED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
               }
             ]
           },
@@ -293,6 +318,145 @@
               },
               "namespaceId": "public",
               "table": "EmailVerification"
+            }
+          },
+          "Referral": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "refereeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "referrerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rewardKobo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rewardedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ReferralStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "referee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "refereeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "referrer": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "referrerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "refereeId": {
+                  "column": "refereeId"
+                },
+                "referrerId": {
+                  "column": "referrerId"
+                },
+                "rewardKobo": {
+                  "column": "rewardKobo"
+                },
+                "rewardedAt": {
+                  "column": "rewardedAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Referral"
             }
           },
           "Session": {
@@ -659,6 +823,13 @@
                   "kind": "scalar"
                 }
               },
+              "referralCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -704,6 +875,36 @@
               }
             },
             "relations": {
+              "referralsMade": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "referrerId"
+                  ]
+                },
+                "to": {
+                  "model": "Referral",
+                  "namespace": "public"
+                }
+              },
+              "referredBy": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "refereeId"
+                  ]
+                },
+                "to": {
+                  "model": "Referral",
+                  "namespace": "public"
+                }
+              },
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -766,6 +967,9 @@
                 },
                 "phone": {
                   "column": "phone"
+                },
+                "referralCode": {
+                  "column": "referralCode"
                 },
                 "role": {
                   "column": "role"
@@ -915,6 +1119,163 @@
                 {
                   "columns": [
                     "email"
+                  ]
+                }
+              ]
+            },
+            "Referral": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('PENDING', 'COMPLETED', 'REWARDED', 'CANCELLED')",
+                  "name": "Referral_status_check_8e8ee652",
+                  "prefix": "Referral_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "refereeId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "referrerId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rewardKobo": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "rewardedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ReferralStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Referral_referrerId_idx_cac6d89f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "referrerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Referral"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "refereeId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "refereeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Referral"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "Referral_createdAt_idx_9575dbd7",
+                  "prefix": "Referral_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "referrerId"
+                  ],
+                  "name": "Referral_referrerId_idx_cac6d89f",
+                  "prefix": "Referral_referrerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "referrerId",
+                    "status"
+                  ],
+                  "name": "Referral_referrerId_status_idx_ef77a1e1",
+                  "prefix": "Referral_referrerId_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "refereeId"
                   ]
                 }
               ]
@@ -1283,6 +1644,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "referralCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1344,6 +1710,11 @@
                   "columns": [
                     "phone"
                   ]
+                },
+                {
+                  "columns": [
+                    "referralCode"
+                  ]
                 }
               ]
             }
@@ -1364,6 +1735,15 @@
                 "EMAIL",
                 "GOOGLE",
                 "APPLE"
+              ]
+            },
+            "ReferralStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "COMPLETED",
+                "REWARDED",
+                "CANCELLED"
               ]
             },
             "Role": {
@@ -1409,10 +1789,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "234a8cf9c03365e7923cb8dd2c1c0b03cb62dfd17bd9d178d5a110442c1d0f91"
+    "storageHash": "7e572ddd651154292928b3c31f0ab2e8583d7d99207ecf8721a6573ff0b63e45"
   },
   "execution": {
-    "executionHash": "aa28deed0d1ddbd8d8ec102956bdf8e017e30286bcce4cc1d15fa626a77161d5",
+    "executionHash": "ccc08df213f7a64517aae587eb136b071402eb9e49bb545c07ff4e05e80e9f61",
     "mutations": {
       "defaults": [
         {
@@ -1443,6 +1823,38 @@
           },
           "ref": {
             "entry": "EmailVerification",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Referral",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Referral",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -1519,6 +1931,17 @@
           "ref": {
             "entry": "User",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "User",
+            "field": "referralCode",
             "namespace": "public"
           }
         },

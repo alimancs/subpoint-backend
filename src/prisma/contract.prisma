@@ -16,10 +16,48 @@ model User {
   marketingOptIn Boolean @default(false)
 
   emailVerified  Boolean       @default(false)
+
+  referralCode   String        @unique @onCreate(cuid(2)) // or a custom short code
+
+  referralsMade     Referral[] @relation("UserReferralsMade")     // users I referred
+  referredBy        Referral[] @relation("UserReferredBy")        // who referred me (max 1 row)
+
   transactions   Transaction[]
   sessions Session[]
+
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @onCreate(now()) @onUpdate(now())
+}
+
+model Referral {
+  id String @id @onCreate(cuid(2))
+
+  // The user who shared their code
+  referrerId String
+  referrer   User   @relation("UserReferralsMade", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  refereeId  String @unique
+  referee    User   @relation("UserReferredBy", fields: [refereeId], references: [id], onDelete: Cascade)
+
+  // Lifecycle
+  status     ReferralStatus @default(PENDING)
+  rewardedAt DateTime?
+
+  // Optional: how much was paid out, in case you run campaigns with variable rewards
+  rewardKobo Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([referrerId, status])   // "how many successful referrals does user X have?"
+  @@index([createdAt])            // campaign/window queries
+}
+
+enum ReferralStatus {
+  PENDING     // referee signed up, qualifying action not yet done
+  COMPLETED   // referee completed the qualifying action → reward owed to referrer
+  REWARDED    // referrer has been credited
+  CANCELLED   // fraud / abuse / manual reversal
 }
 
 model Session {

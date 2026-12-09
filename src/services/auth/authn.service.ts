@@ -2,6 +2,7 @@ import { isEmail, normalizeNigerianPhone, parseIdentifier } from "../../common/u
 import { generateSessionTokens, tokenFromString } from "../../lib/auth/token.js";
 import { SignUpPayload } from "../../lib/auth/types.js";
 import { sendOtpEmailService } from "../../lib/email/client.js";
+import { generateReferralCode } from "../../lib/referral-code.js";
 import { db } from "../../prisma/db.js";
 import bcrypt from "bcryptjs";
 
@@ -50,6 +51,7 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
         password,
         acceptedTerms,
         marketingOptIn,
+        referralCode
     } = data;
 
     if (!acceptedTerms) {
@@ -107,13 +109,15 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
+    const userReferralCode = await generateReferralCode(fullName.trim(), 20);
     const newUser = await db.orm.public.User.create({
         fullName:fullName.trim(),
         password:passwordHash,
         email:normalizedEmail,
         acceptedTerms,
         marketingOptIn,
-        phone:normalizedPhone
+        phone:normalizedPhone,
+        referralCode:userReferralCode
     });
     if (!newUser) {
         return {
@@ -136,6 +140,16 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
         token
     });
     await sendOtpEmailService({otp:otpCode, email:normalizedEmail, purpose:"signup"});
+
+    if (referralCode) {
+        const referrer = await db.orm.public.User.whereUnique({referralCode}).select("id").first();
+        if (referrer) {
+            await db.orm.public.Referral.create({
+                refereeId:newUser.id,
+                referrerId:referrer.id,
+            })
+        }
+    }
 
     return {success:true, message:"Account setup successfull and otp sent", fieldErrors:[]}
 };
