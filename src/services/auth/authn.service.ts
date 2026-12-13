@@ -39,7 +39,7 @@ export async function signin_user(username:string, password:string):Promise<{ref
         return {refresh_token:null, access_token:null, message:"Failed to create session"};
     }
 
-    const {refresh_token, access_token} = generateSessionTokens(user.id, session.id);
+    const {refresh_token, access_token} = generateSessionTokens(user.id, session.id, user.fullName, user.email);
     return {refresh_token, access_token, message:"Session created successfully"};
 }
 
@@ -131,13 +131,26 @@ export async function create_user(data:SignUpPayload):Promise<{success:boolean, 
     const otpHash = await bcrypt.hash(otpCode, 10);
     const expiresAt = new Date(Date.now()+10*60*1000);
     const token = tokenFromString(expiresAt.toISOString()+email+otpHash);
-    await db.orm.public.EmailVerification.create({
-        otpHash,
-        verified:false,
-        attempts:0,
-        expiresAt,
-        email:normalizedEmail,
-        token
+
+    await db.orm.public.EmailVerification.upsert({
+        create: {
+            email: normalizedEmail,
+            otpHash,
+            verified: false,
+            attempts:0,
+            expiresAt,
+            token,
+            purpose:"SIGN_UP"
+        },
+        update: {
+            otpHash,
+            verified: false,
+            attempts:0,
+            expiresAt,
+            token,
+            purpose:"SIGN_UP"
+        },
+        conflictOn: { email: normalizedEmail },
     });
     await sendOtpEmailService({otp:otpCode, email:normalizedEmail, purpose:"signup"});
 
