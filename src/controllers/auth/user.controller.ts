@@ -1,0 +1,115 @@
+import { Request, Response } from "express";
+import { AuthorisedUserRequest } from "../../middlewares/user.middleware.js";
+import { db } from "../../prisma/db.js";
+import { send_otp } from "../../services/auth/otp.service.js";
+
+export async function getMe(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+        if (!userId) {
+            return res.status(401).json({message:"Unauthorised request"});
+        }
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).first();
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        }
+
+        const me = {
+            email:user.email,
+            fullName:user.fullName,
+            phone:user.phone,
+            marketingOptIn:user.marketingOptIn,
+            memberSince:user.createdAt,
+            emailVerified:user.emailVerified
+        };
+
+        return res.status(200).json({message:"Success getting user info", me});
+
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function updateMe(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+        const update = req.body;
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).update(update);
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        }
+
+        const me = {
+            email:user.email,
+            fullName:user.fullName,
+            phone:user.phone,
+            marketingOptIn:user.marketingOptIn,
+            memberSince:user.createdAt,
+            emailVerified:user.emailVerified
+        };
+
+        return res.status(200).json({message:"Success updating user info", me});
+
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
+export async function requestAccountDelete(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).select("email").first();
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        }
+
+        const send = await send_otp(user.email, "delete-account");
+        if (!send.success) {
+            return res.status(400).json(send);
+        }
+        return res.status(200).json({sucess:true, message:"OTP sent"});
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
+export async function accountDelete(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+        const {token} = req.body;
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).first();
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        };
+
+        const verification = await db.orm.public.EmailVerification.where({token, email:user.email}).select("verified").first();
+        if (!verification) {
+            return res.status(400).json({message:"Unable to resolve request verification"});
+        }
+        if (!verification.verified) {
+            return res.status(400).json({message:"Unverified delete request"});
+        };
+
+        await db.orm.public.User.whereUnique({id:userId}).update({
+            email:`${user.id}@deleted.subpoint`,
+            fullName:"deleted user",
+            phone:`${user.id}_deleted`,
+            status:"DELETED"
+        });
+        await db.orm.public.Session.where({userId}).deleteAll();
+        
+        return res.status(200).json({sucess:true, message:"User deleted successfully"});
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}

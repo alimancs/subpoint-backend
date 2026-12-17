@@ -1,0 +1,99 @@
+[
+  {
+    "id": "dropCheckConstraint.User.User_status_check_59aabf27",
+    "label": "Drop check constraint \"User_status_check_59aabf27\" on \"User\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_status_check_59aabf27",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_status_check_59aabf27\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_status_check_59aabf27",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"User_status_check_59aabf27\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"User_status_check_59aabf27\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP CONSTRAINT \"User_status_check_59aabf27\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"User_status_check_59aabf27\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_status_check_59aabf27",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_status_check_59aabf27\" on \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.User.User_status_check_7dd294cb",
+    "label": "Add check constraint \"User_status_check_7dd294cb\" on \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "User_status_check_7dd294cb",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_status_check_7dd294cb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_status_check_7dd294cb",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_status_check_7dd294cb\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"User_status_check_7dd294cb\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_status_check_7dd294cb\" CHECK (\"status\" IN ('ACTIVE', 'INACTIVE', 'BLOCKED', 'DELETED', 'UNVERIFIED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"User_status_check_7dd294cb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "User_status_check_7dd294cb",
+          "public",
+          "\"public\".\"User\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

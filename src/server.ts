@@ -24,7 +24,7 @@ app.use(
 );
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN?.split(',') || '*',
+    origin: '*',
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "QUERY"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,

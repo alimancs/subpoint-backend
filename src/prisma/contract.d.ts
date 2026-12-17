@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'7e572ddd651154292928b3c31f0ab2e8583d7d99207ecf8721a6573ff0b63e45'>;
+  StorageHashBase<'cb8677f372a636fcca8a4f9bfee50477efc0a22b3b5d7996c023890aa003b27c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ccc08df213f7a64517aae587eb136b071402eb9e49bb545c07ff4e05e80e9f61'>;
+  ExecutionHashBase<'5c9ed1c2d888e8848c3b30889edd43216be534268debc732185da860a8df3b50'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -306,8 +306,8 @@ type FieldTypeOverrides = {
       readonly User: {
         readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
         readonly status: {
-          readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
-          readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
+          readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'DELETED' | 'UNVERIFIED';
+          readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'DELETED' | 'UNVERIFIED';
         };
       };
     };
@@ -362,8 +362,8 @@ type ColumnTypeOverrides = {
     readonly User: {
       readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
       readonly status: {
-        readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
-        readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'UNVERIFIED';
+        readonly output: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'DELETED' | 'UNVERIFIED';
+        readonly input: 'ACTIVE' | 'INACTIVE' | 'BLOCKED' | 'DELETED' | 'UNVERIFIED';
       };
     };
   };
@@ -459,7 +459,20 @@ export namespace Models {
     referredBy: public_Referral[];
     sessions: public_Session[];
     transactions: public_Transaction[];
-    readonly [RelationKeys]?: 'referralsMade' | 'referredBy' | 'sessions' | 'transactions';
+    wallet: public_Wallet | null;
+    readonly [RelationKeys]?:
+      'referralsMade' | 'referredBy' | 'sessions' | 'transactions' | 'wallet';
+  };
+  export type public_Wallet = {
+    balance: FieldOutputTypes['public']['Wallet']['balance'];
+    bonus: FieldOutputTypes['public']['Wallet']['bonus'];
+    createdAt: FieldOutputTypes['public']['Wallet']['createdAt'];
+    id: FieldOutputTypes['public']['Wallet']['id'];
+    referralEarnings: FieldOutputTypes['public']['Wallet']['referralEarnings'];
+    updatedAt: FieldOutputTypes['public']['Wallet']['updatedAt'];
+    userId: FieldOutputTypes['public']['Wallet']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
 }
 
@@ -470,6 +483,7 @@ export declare const models: {
     Session: Models.public_Session;
     Transaction: Models.public_Transaction;
     User: Models.public_User;
+    Wallet: Models.public_Wallet;
   };
 };
 
@@ -1025,11 +1039,89 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly Wallet: {
+              columns: {
+                readonly balance: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly many: false;
+                };
+                readonly bonus: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly referralEarnings: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0.00'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Wallet';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly AccountStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['ACTIVE', 'INACTIVE', 'BLOCKED', 'UNVERIFIED'];
+              readonly values: readonly ['ACTIVE', 'INACTIVE', 'BLOCKED', 'DELETED', 'UNVERIFIED'];
             };
             readonly AuthProvider: {
               readonly kind: 'valueSet';
@@ -1090,6 +1182,7 @@ type ContractBase = Omit<
       readonly model: 'Transaction';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly Wallet: { readonly namespace: 'public' & NamespaceId; readonly model: 'Wallet' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1541,6 +1634,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly wallet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Wallet';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -1564,6 +1669,70 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Wallet: {
+            readonly fields: {
+              readonly balance: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly bonus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referralEarnings: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Wallet';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly balance: { readonly column: 'balance' };
+                readonly bonus: { readonly column: 'bonus' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly referralEarnings: { readonly column: 'referralEarnings' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly AccountStatus: {
@@ -1572,6 +1741,7 @@ type ContractBase = Omit<
               { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
               { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
               { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
+              { readonly name: 'DELETED'; readonly value: 'DELETED' },
               { readonly name: 'UNVERIFIED'; readonly value: 'UNVERIFIED' },
             ];
           };
@@ -1635,6 +1805,7 @@ type ContractBase = Omit<
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
             { readonly name: 'INACTIVE'; readonly value: 'INACTIVE' },
             { readonly name: 'BLOCKED'; readonly value: 'BLOCKED' },
+            { readonly name: 'DELETED'; readonly value: 'DELETED' },
             { readonly name: 'UNVERIFIED'; readonly value: 'UNVERIFIED' },
           ];
           readonly AuthProvider: readonly [
@@ -1833,6 +2004,31 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'User';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Wallet';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Wallet';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
