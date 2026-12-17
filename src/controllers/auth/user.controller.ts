@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { AuthorisedUserRequest } from "../../middlewares/user.middleware.js";
 import { db } from "../../prisma/db.js";
 import { send_otp } from "../../services/auth/otp.service.js";
+import bcrypt from "bcryptjs";
 
 export async function getMe(req:Request, res:Response) {
     try {
@@ -108,6 +109,80 @@ export async function accountDelete(req:Request, res:Response) {
         await db.orm.public.Session.where({userId}).deleteAll();
         
         return res.status(200).json({sucess:true, message:"User deleted successfully"});
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function updateAccounPassword(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+        const {current, next} = req.body;
+
+        if (!current) {
+            return res.status(400).json({message:"Invalid current password"});
+        };
+        if (!next) {
+            return res.status(400).json({message:"Invalid new password"});
+        };
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).first();
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        };
+        
+        const hashedPassword = user.password;
+        const isPasswordMatch = await bcrypt.compare(current, hashedPassword);
+        if (!isPasswordMatch) {
+            return res.status(400).json({message:"Incorrect current password"});
+        };
+
+        const newPasswordHash = await bcrypt.hash(next, 10);
+
+        await db.orm.public.User.whereUnique({id:userId}).update({
+            password:newPasswordHash
+        });
+        
+        return res.status(200).json({sucess:true, message:"User password updated successfully"});
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function updateAccounPin(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+        const {current, next} = req.body;
+
+        if (!current) {
+            return res.status(400).json({message:"Invalid current pin"});
+        };
+        if (!next) {
+            return res.status(400).json({message:"Invalid new pin"});
+        };
+
+        const user = await db.orm.public.User.whereUnique({id:userId}).first();
+        if (!user) {
+            return res.status(404).json({message:"Failed to resolve user"});
+        };
+        
+        const hashedPin = user.transactionPin;
+        if (hashedPin) {
+            const isPinMatch = await bcrypt.compare(current, hashedPin);
+            if (!isPinMatch) {
+                return res.status(400).json({message:"Incorrect current pin"});
+            };
+        }
+
+        const newPinHash = await bcrypt.hash(next, 10);
+
+        await db.orm.public.User.whereUnique({id:userId}).update({
+            transactionPin:newPinHash
+        });
+        
+        return res.status(200).json({sucess:true, message:"User pin updated successfully"});
     } catch(err:any) {
         console.error("Process error:", err?.message || err || "Unknown error");
         res.status(500).json({ message: "Internal server error" });
