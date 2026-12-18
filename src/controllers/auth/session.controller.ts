@@ -1,6 +1,11 @@
 import { Request, Response } from "express";
 import { signin_user } from "../../services/auth/authn.service.js";
-import { clearAccessToken, refreshTokens } from "../../lib/auth/token.js";
+import { clearAccessToken, refreshTokens, tokenFromString } from "../../lib/auth/token.js";
+import { isEmail } from "../../common/utils/identifier.js";
+import { db } from "../../prisma/db.js";
+import bcrypt from "bcryptjs";
+import { sendOtpEmailService } from "../../lib/email/client.js";
+import { send_otp } from "../../services/auth/otp.service.js";
 
 export async function signin(req:Request, res:Response) {
     try {
@@ -91,6 +96,86 @@ export async function refresh(req:Request, res:Response) {
         console.log("User refresh successfull");
 
         return res.status(200).json({sucess:true, access_token, refresh_token});
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function requestForgotPassword(req:Request, res:Response) {
+    try {
+        const {email} = req.body;
+        if (!email || !isEmail(email)) {
+            return res.status(400).json({message:"Invalid email address"});
+        };
+        
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await db.orm.public.User.whereUnique({email:normalizedEmail}).first();
+        if (!user) {
+            return res.status(404).json({message:"Invalid email or account does not exists"});
+        };
+
+        const sendOtp = await send_otp(email, "password-reset");
+        if (!sendOtp.success) {
+            return res.status(400).json({message:"Failed to make request. Something went wrong"});
+        }
+
+        return res.status(200).json({message:"Request successfull"});
+        
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+export async function forgotPasswordUpdate(req:Request, res:Response) {
+    try {
+        const {email, token, password} = req.body;
+        if (!email || !isEmail(email)) {
+            return res.status(400).json({message:"Invalid email address"});
+        };
+        if (!token) {
+            return res.status(400).json({message:"Invalid reset token"});
+        };
+        if (!password) {
+            return res.status(400).json({message:"Invalid password entry"});
+        };
+        
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await db.orm.public.User.whereUnique({email:normalizedEmail}).first();
+        if (!user) {
+            return res.status(404).json({message:"Invalid email or account does not exists"});
+        };
+
+        const emailVerification = await db.orm.public.EmailVerification.where({
+            email:normalizedEmail,
+            token:token
+        }).first();
+        if (!emailVerification) {
+            return {
+                success:false,
+                message:"Invalid email verification session, please retry",
+            }
+        }
+        if (!emailVerification.verified) {
+            return {
+                success:false,
+                message:"Unverified email verification session",
+            }
+        };
+    
+        const passwordHash = await bcrypt.hash(password, 10);
+        await db.orm.public.User.whereUnique({id:user.id}).update({
+            password:passwordHash
+        });
+        await db.orm.public.EmailVerification.whereUnique({id:emailVerification.id}).update({
+            token:"",
+            verified:false,
+            otpHash:""
+        });
+
+        return res.status(200).json({message:"Request successfull"});
+        
     } catch(err:any) {
         console.error("Process error:", err?.message || err || "Unknown error");
         res.status(500).json({ message: "Internal server error" });

@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { accountDelete, getMe, requestAccountDelete, updateAccounPassword, updateAccounPin, updateMe } from "../controllers/auth/user.controller.js";
-import { authorizeUser } from "../middlewares/user.middleware.js";
 import walletRoute from "./wallet.route.js";
 
 const router = Router();
