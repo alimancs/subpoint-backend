@@ -1,0 +1,217 @@
+[
+  {
+    "id": "dropCheckConstraint.Transaction.Transaction_type_check_c2f45996",
+    "label": "Drop check constraint \"Transaction_type_check_c2f45996\" on \"Transaction\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Transaction_type_check_c2f45996",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Transaction_type_check_c2f45996\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Transaction_type_check_c2f45996",
+          "public",
+          "\"public\".\"Transaction\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Transaction_type_check_c2f45996\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Transaction_type_check_c2f45996\"",
+        "sql": "ALTER TABLE \"public\".\"Transaction\" DROP CONSTRAINT \"Transaction_type_check_c2f45996\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Transaction_type_check_c2f45996\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Transaction_type_check_c2f45996",
+          "public",
+          "\"public\".\"Transaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Transaction_type_check_c2f45996\" on \"Transaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Transaction.type.WALLET_FUNDING",
+    "label": "Remove value \"WALLET_FUNDING\" from column \"type\" of \"Transaction\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "type",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"type\" of \"Transaction\" takes NULL, or no row holds \"WALLET_FUNDING\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Transaction\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "WALLET_FUNDING",
+          "Transaction",
+          "type"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "TransactionType",
+              "member": "WALLET_FUNDING"
+            },
+            "value": "WALLET_FUNDING",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Transaction",
+            "column": "type",
+            "storedValue": "WALLET_FUNDING"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"WALLET_FUNDING\" from column \"type\"",
+        "sql": "UPDATE \"public\".\"Transaction\" SET \"type\" = NULL WHERE \"type\" = $1",
+        "params": [
+          "WALLET_FUNDING"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Transaction\" holds value \"WALLET_FUNDING\" in column \"type\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Transaction\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "WALLET_FUNDING"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "removeStoredValue.Transaction.type.WALLET_WITHDRAWAL",
+    "label": "Remove value \"WALLET_WITHDRAWAL\" from column \"type\" of \"Transaction\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "type",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"type\" of \"Transaction\" takes NULL, or no row holds \"WALLET_WITHDRAWAL\" in it",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $2 AND column_name = $3 AND is_nullable = 'YES') OR NOT EXISTS (SELECT 1 FROM \"public\".\"Transaction\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "WALLET_WITHDRAWAL",
+          "Transaction",
+          "type"
+        ],
+        "meta": {
+          "rowsHoldingValue": {
+            "enumValue": {
+              "namespaceId": "public",
+              "enum": "TransactionType",
+              "member": "WALLET_WITHDRAWAL"
+            },
+            "value": "WALLET_WITHDRAWAL",
+            "codecRef": {
+              "codecId": "pg/text@1"
+            },
+            "table": "Transaction",
+            "column": "type",
+            "storedValue": "WALLET_WITHDRAWAL"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "remove value \"WALLET_WITHDRAWAL\" from column \"type\"",
+        "sql": "UPDATE \"public\".\"Transaction\" SET \"type\" = NULL WHERE \"type\" = $1",
+        "params": [
+          "WALLET_WITHDRAWAL"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no row of \"Transaction\" holds value \"WALLET_WITHDRAWAL\" in column \"type\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"public\".\"Transaction\" WHERE \"type\" = $1) AS result",
+        "params": [
+          "WALLET_WITHDRAWAL"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Transaction.Transaction_type_check_4a39e5e5",
+    "label": "Add check constraint \"Transaction_type_check_4a39e5e5\" on \"Transaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Transaction_type_check_4a39e5e5",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Transaction_type_check_4a39e5e5\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Transaction_type_check_4a39e5e5",
+          "public",
+          "\"public\".\"Transaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Transaction_type_check_4a39e5e5\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Transaction_type_check_4a39e5e5\"",
+        "sql": "ALTER TABLE \"public\".\"Transaction\" ADD CONSTRAINT \"Transaction_type_check_4a39e5e5\" CHECK (\"type\" IN ('AIRTIME', 'DATA', 'CABLE_TV', 'ELECTRICITY', 'EDUCATION', 'FUNDING', 'WITHDRAWAL', 'REFERRAL_BONUS', 'CASHBACK', 'REVERSAL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Transaction_type_check_4a39e5e5\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Transaction_type_check_4a39e5e5",
+          "public",
+          "\"public\".\"Transaction\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

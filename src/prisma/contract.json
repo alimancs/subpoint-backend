@@ -28,6 +28,10 @@
       "model": "User",
       "namespace": "public"
     },
+    "VirtualAccount": {
+      "model": "VirtualAccount",
+      "namespace": "public"
+    },
     "Wallet": {
       "model": "Wallet",
       "namespace": "public"
@@ -76,6 +80,27 @@
               {
                 "name": "APPLE",
                 "value": "APPLE"
+              }
+            ]
+          },
+          "PaymentChannel": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "WALLET",
+                "value": "WALLET"
+              },
+              {
+                "name": "BANK_TRANSFER",
+                "value": "BANK_TRANSFER"
+              },
+              {
+                "name": "CARD",
+                "value": "CARD"
+              },
+              {
+                "name": "USSD",
+                "value": "USSD"
               }
             ]
           },
@@ -155,6 +180,19 @@
               }
             ]
           },
+          "TransactionDirection": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CREDIT",
+                "value": "CREDIT"
+              },
+              {
+                "name": "DEBIT",
+                "value": "DEBIT"
+              }
+            ]
+          },
           "TransactionStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -200,8 +238,24 @@
                 "value": "EDUCATION"
               },
               {
-                "name": "WALLET_FUNDING",
-                "value": "WALLET_FUNDING"
+                "name": "FUNDING",
+                "value": "FUNDING"
+              },
+              {
+                "name": "WITHDRAWAL",
+                "value": "WITHDRAWAL"
+              },
+              {
+                "name": "REFERRAL_BONUS",
+                "value": "REFERRAL_BONUS"
+              },
+              {
+                "name": "CASHBACK",
+                "value": "CASHBACK"
+              },
+              {
+                "name": "REVERSAL",
+                "value": "REVERSAL"
               }
             ]
           },
@@ -859,8 +913,18 @@
               "amount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/float8@1",
+                  "codecId": "pg/numeric@1",
                   "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "createdAt": {
@@ -880,6 +944,33 @@
                   "kind": "scalar"
                 }
               },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "destination": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "direction": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TransactionDirection",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -894,8 +985,28 @@
                   "kind": "scalar"
                 }
               },
+              "paymentChannel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PaymentChannel",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "provider": {
-                "nullable": false,
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerRef": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -903,6 +1014,13 @@
               },
               "reference": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reversalOfId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -953,6 +1071,38 @@
               }
             },
             "relations": {
+              "reversalOf": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "reversalOfId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Transaction",
+                  "namespace": "public"
+                }
+              },
+              "reversedBy": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "reversalOfId"
+                  ]
+                },
+                "to": {
+                  "model": "Transaction",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -975,11 +1125,23 @@
                 "amount": {
                   "column": "amount"
                 },
+                "completedAt": {
+                  "column": "completedAt"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "destination": {
+                  "column": "destination"
+                },
+                "direction": {
+                  "column": "direction"
                 },
                 "id": {
                   "column": "id"
@@ -987,11 +1149,20 @@
                 "metadata": {
                   "column": "metadata"
                 },
+                "paymentChannel": {
+                  "column": "paymentChannel"
+                },
                 "provider": {
                   "column": "provider"
                 },
+                "providerRef": {
+                  "column": "providerRef"
+                },
                 "reference": {
                   "column": "reference"
+                },
+                "reversalOfId": {
+                  "column": "reversalOfId"
                 },
                 "status": {
                   "column": "status"
@@ -1200,6 +1371,21 @@
                   "namespace": "public"
                 }
               },
+              "virtualAccounts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "VirtualAccount",
+                  "namespace": "public"
+                }
+              },
               "wallet": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -1267,6 +1453,110 @@
               },
               "namespaceId": "public",
               "table": "User"
+            }
+          },
+          "VirtualAccount": {
+            "fields": {
+              "accountName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "accountNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bankName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "accountName": {
+                  "column": "accountName"
+                },
+                "accountNumber": {
+                  "column": "accountNumber"
+                },
+                "bankName": {
+                  "column": "bankName"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "VirtualAccount"
             }
           },
           "Wallet": {
@@ -2020,21 +2310,39 @@
             "Transaction": {
               "checks": [
                 {
+                  "expression": "\"direction\" IN ('CREDIT', 'DEBIT')",
+                  "name": "Transaction_direction_check_e45d5490",
+                  "prefix": "Transaction_direction_check"
+                },
+                {
+                  "expression": "\"paymentChannel\" IN ('WALLET', 'BANK_TRANSFER', 'CARD', 'USSD')",
+                  "name": "Transaction_paymentChannel_check_99f88db7",
+                  "prefix": "Transaction_paymentChannel_check"
+                },
+                {
                   "expression": "\"status\" IN ('PENDING', 'SUCCESS', 'FAILED', 'REVERSED')",
                   "name": "Transaction_status_check_13cd8b7c",
                   "prefix": "Transaction_status_check"
                 },
                 {
-                  "expression": "\"type\" IN ('AIRTIME', 'DATA', 'CABLE_TV', 'ELECTRICITY', 'EDUCATION', 'WALLET_FUNDING')",
-                  "name": "Transaction_type_check_3475e24f",
+                  "expression": "\"type\" IN ('AIRTIME', 'DATA', 'CABLE_TV', 'ELECTRICITY', 'EDUCATION', 'FUNDING', 'WITHDRAWAL', 'REFERRAL_BONUS', 'CASHBACK', 'REVERSAL')",
+                  "name": "Transaction_type_check_4a39e5e5",
                   "prefix": "Transaction_type_check"
                 }
               ],
               "columns": {
                 "amount": {
-                  "codecId": "pg/float8@1",
-                  "dataType": "pg/float8",
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
                   "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -2057,6 +2365,27 @@
                   },
                   "nullable": false
                 },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "destination": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "direction": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TransactionDirection",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2067,15 +2396,36 @@
                   "dataType": "pg/json",
                   "nullable": true
                 },
+                "paymentChannel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PaymentChannel",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "provider": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
+                },
+                "providerRef": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "reference": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "reversalOfId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -2137,15 +2487,66 @@
                     "namespaceId": "public",
                     "tableName": "User"
                   }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "reversalOfId"
+                    ]
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "reversalOfId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Transaction"
+                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "status"
+                    "provider",
+                    "status",
+                    "createdAt"
                   ],
-                  "name": "Transaction_status_idx_e98638ab",
-                  "prefix": "Transaction_status_idx",
+                  "name": "Transaction_provider_status_createdAt_idx_e95981d8",
+                  "prefix": "Transaction_provider_status_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "Transaction_status_createdAt_idx_58610442",
+                  "prefix": "Transaction_status_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "type",
+                    "createdAt"
+                  ],
+                  "name": "Transaction_type_createdAt_idx_00d94001",
+                  "prefix": "Transaction_type_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "createdAt"
+                  ],
+                  "name": "Transaction_userId_createdAt_idx_f726f04a",
+                  "prefix": "Transaction_userId_createdAt_idx",
                   "unique": false
                 },
                 {
@@ -2154,6 +2555,15 @@
                   ],
                   "name": "Transaction_userId_idx_a489d58a",
                   "prefix": "Transaction_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "status"
+                  ],
+                  "name": "Transaction_userId_status_idx_e4a128ba",
+                  "prefix": "Transaction_userId_status_idx",
                   "unique": false
                 }
               ],
@@ -2165,7 +2575,17 @@
               "uniques": [
                 {
                   "columns": [
+                    "providerRef"
+                  ]
+                },
+                {
+                  "columns": [
                     "reference"
+                  ]
+                },
+                {
+                  "columns": [
+                    "reversalOfId"
                   ]
                 }
               ]
@@ -2330,6 +2750,97 @@
                 }
               ]
             },
+            "VirtualAccount": {
+              "columns": {
+                "accountName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "accountNumber": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "bankName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "userId"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "VirtualAccount"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "accountNumber"
+                  ]
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ]
+                }
+              ]
+            },
             "Wallet": {
               "columns": {
                 "balance": {
@@ -2448,6 +2959,15 @@
                 "APPLE"
               ]
             },
+            "PaymentChannel": {
+              "kind": "valueSet",
+              "values": [
+                "WALLET",
+                "BANK_TRANSFER",
+                "CARD",
+                "USSD"
+              ]
+            },
             "ReferralStatus": {
               "kind": "valueSet",
               "values": [
@@ -2482,6 +3002,13 @@
                 "CLOSED"
               ]
             },
+            "TransactionDirection": {
+              "kind": "valueSet",
+              "values": [
+                "CREDIT",
+                "DEBIT"
+              ]
+            },
             "TransactionStatus": {
               "kind": "valueSet",
               "values": [
@@ -2499,7 +3026,11 @@
                 "CABLE_TV",
                 "ELECTRICITY",
                 "EDUCATION",
-                "WALLET_FUNDING"
+                "FUNDING",
+                "WITHDRAWAL",
+                "REFERRAL_BONUS",
+                "CASHBACK",
+                "REVERSAL"
               ]
             },
             "VerificationPurpose": {
@@ -2518,10 +3049,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ad8eb6feced391952663d4e88f9a7507b5b493f9876bcf30df54f3cb113437e7"
+    "storageHash": "1bb9b5f731acb338891d3ee23e8aeada28f8164dc24e2e06f10393f85c2139d9"
   },
   "execution": {
-    "executionHash": "45bf06d1d2ddbd5f12906979a933a719f673c050cf4fcd8000f08bdc66fed23f",
+    "executionHash": "5c022f01ad38b354119387c7b415a8610627bf639e9a51cb852734480f589724",
     "mutations": {
       "defaults": [
         {
@@ -2723,6 +3254,38 @@
           },
           "ref": {
             "entry": "User",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "VirtualAccount",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "VirtualAccount",
             "field": "updatedAt",
             "namespace": "public"
           }

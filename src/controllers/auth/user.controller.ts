@@ -190,3 +190,63 @@ export async function updateAccounPin(req:Request, res:Response) {
         res.status(500).json({ message: "Internal server error" });
     }
 }
+
+export async function getDashboardData(req:Request, res:Response) {
+    try {
+        const {user:{userId}} = req as AuthorisedUserRequest;
+
+        const wallet = await db.orm.public.Wallet.upsert({
+            create:{
+                userId
+            },
+            update:{},
+            conflictOn:{
+                userId
+            }
+        });
+        if (!wallet) {
+            return res.status(404).json({message:"Failed to resolve user wallet"});
+        }
+        const walletData = {
+            balance: wallet.balance,
+            bonus: wallet.bonus,
+            referralEarnings: wallet.referralEarnings,
+        };
+
+        const transactions = await db.orm.public.Transaction.where({userId}).limit(5).all();
+        const formattedTransactions = transactions.map((t) => {
+            return {
+                id: t.id,
+                reference: t.reference,
+                destination: t.destination,
+                type:t.type,
+                description: t.description,
+                date: t.createdAt,
+                status: t.status.toLowerCase(),
+                amount: t.amount
+            }
+        });
+
+        const virtualAccounts = await db.orm.public.VirtualAccount.where({userId}).all();
+        const formattedVirtualAccounts = virtualAccounts.map((va) => {
+            return {
+                id: va.id,
+                bankName: va.bankName,
+                accountName: va.accountName,
+                accountNumber: va.accountNumber
+            }
+        });
+
+        const dashboard = {
+            wallet: walletData,
+            virtualAccounts: formattedVirtualAccounts,
+            recentTransactions: formattedTransactions
+        }
+
+        return res.status(200).json({message:"Success getting dashboard info", dashboard});
+
+    } catch(err:any) {
+        console.error("Process error:", err?.message || err || "Unknown error");
+        res.status(500).json({ message: "Internal server error" });
+    }
+}

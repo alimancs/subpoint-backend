@@ -24,7 +24,22 @@ model User {
   referredBy        Referral[] @relation("UserReferredBy")        // who referred me (max 1 row)
 
   transactions   Transaction[]
+  virtualAccounts VirtualAccount[]
   sessions Session[]
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @onCreate(now()) @onUpdate(now())
+}
+
+model VirtualAccount {
+  id String @id @onCreate(cuid(2))
+
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bankName String
+  accountName String
+  accountNumber String @unique
 
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @onCreate(now()) @onUpdate(now())
@@ -127,26 +142,6 @@ model EmailVerification {
   @@index([email])
 }
 
-model Transaction {
-  id             String            @id @onCreate(cuid(2))
-  reference      String            @unique // Unique reference from your payment provider
-  amount         Float
-  currency       String            @default("NGN")
-  status         TransactionStatus @default(PENDING)
-  type           TransactionType
-  provider       String            // e.g., "MTN", "DSTV", "EKEDC"
-  metadata       Json?             // Store extra details (e.g., phone number for airtime)
-  
-  userId         String
-  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @onCreate(now()) @onUpdate(now())
-
-  @@index([userId])
-  @@index([status])
-}
-
 enum Role {
   USER
   ADMIN
@@ -160,21 +155,6 @@ enum AccountStatus {
   UNVERIFIED
 }
 
-enum TransactionStatus {
-  PENDING
-  SUCCESS
-  FAILED
-  REVERSED
-}
-
-enum TransactionType {
-  AIRTIME
-  DATA
-  CABLE_TV
-  ELECTRICITY
-  EDUCATION
-  WALLET_FUNDING
-}
 
 // use prisma-8
 
@@ -222,4 +202,79 @@ model SupportTicket {
   @@index([status, createdAt])
   @@index([status])
   @@index([transactionReference])
+}
+
+// use prisma-8
+
+enum TransactionType {
+  AIRTIME
+  DATA
+  CABLE_TV
+  ELECTRICITY
+  EDUCATION
+  FUNDING       // Incoming deposit (e.g. Moniepoint transfer)
+  WITHDRAWAL    // Outgoing bank withdrawal
+  REFERRAL_BONUS       // Credited from referrals
+  CASHBACK             // Promo/cashback credit
+  REVERSAL             // Refund for failed service
+}
+
+enum TransactionDirection {
+  CREDIT   // Money into wallet (+)
+  DEBIT    // Money out of wallet (-)
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REVERSED
+}
+
+enum PaymentChannel {
+  WALLET               // Paid from Subpoint wallet balance
+  BANK_TRANSFER        // Virtual account / Moniepoint / Paystack transfer
+  CARD                 // Debit card
+  USSD
+}
+
+model Transaction {
+  id             String               @id @onCreate(cuid(2))
+  reference      String               @unique // Internal or provider ref shown/used for lookup (e.g. TXN-7A3IC0)
+  providerRef    String?              @unique // Upstream VTU/payment provider reference (e.g. Moniepoint, Paystack)
+  
+  // What appears in the table row
+  type           TransactionType
+  direction      TransactionDirection // CREDIT (+) for FUNDING/REFERRAL; DEBIT (-) for DATA/AIRTIME/etc.
+  status         TransactionStatus    @default(PENDING)
+  amount         Decimal              
+  currency       String               @default("NGN")
+  description String? 
+  
+  // For service purchases: "08031234567" or "DSTV - Compact". For funding: "Moniepoint transfer"
+  destination    String
+  
+  // Service metadata:
+  provider       String?              // "MTN", "AIRTEL", "DSTV", "EKEDC", "MONIEPOINT", "PAYSTACK"
+  paymentChannel PaymentChannel?      // How incoming funding was paid, or that wallet paid for service
+  metadata       Json?                // e.g. { planId: "...", token: "...", units: "...", bank: "Moniepoint" }
+
+  // Ledger links
+  userId         String
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Optional: for reversals/refunds, points to the original failed transaction
+  reversalOfId   String?              @unique
+  reversalOf     Transaction?         @relation("TransactionReversal", fields: [reversalOfId], references: [id], onDelete: SetNull)
+  reversedBy     Transaction?         @relation("TransactionReversal")
+
+  completedAt    DateTime?            // When provider confirmed success/failure
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @onCreate(now()) @onUpdate(now())
+
+  @@index([userId, createdAt])        // Main dashboard query: recent transactions for a user
+  @@index([userId, status])
+  @@index([status, createdAt])        // Admin/ops queue for pending transactions
+  @@index([provider, status, createdAt]) // Monitoring MTN/Airtel/etc failure spikes
+  @@index([type, createdAt])
 }

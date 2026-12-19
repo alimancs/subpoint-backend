@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { accountDelete, getMe, requestAccountDelete, updateAccounPassword, updateAccounPin, updateMe } from "../controllers/auth/user.controller.js";
+import { accountDelete, getDashboardData, getMe, requestAccountDelete, updateAccounPassword, updateAccounPin, updateMe } from "../controllers/auth/user.controller.js";
 import walletRoute from "./wallet.route.js";
 import referralsRoute from "./referrals.route.js";
 import supportRoute from "./support.route.js";
@@ -20,5 +20,7 @@ router.patch("/pin", updateAccounPin);
 router.use("/referrals", referralsRoute);
 
 router.use("/support", supportRoute);
+
+router.get("/dashboard", getDashboardData);
 
 export default router;
