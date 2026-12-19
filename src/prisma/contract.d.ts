@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cb8677f372a636fcca8a4f9bfee50477efc0a22b3b5d7996c023890aa003b27c'>;
+  StorageHashBase<'ad8eb6feced391952663d4e88f9a7507b5b493f9876bcf30df54f3cb113437e7'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5c9ed1c2d888e8848c3b30889edd43216be534268debc732185da860a8df3b50'>;
+  ExecutionHashBase<'45bf06d1d2ddbd5f12906979a933a719f673c050cf4fcd8000f08bdc66fed23f'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -291,6 +291,18 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
         };
       };
+      readonly SupportTicket: {
+        readonly status: {
+          readonly output: 'OPEN' | 'REPLIED' | 'RESOLVED' | 'CLOSED';
+          readonly input: 'OPEN' | 'REPLIED' | 'RESOLVED' | 'CLOSED';
+        };
+        readonly topic: {
+          readonly output:
+            'WALLET_FUNDING' | 'FAILED_OR_PENDING_TRANSACTION' | 'ACCOUNT_OR_LOGIN' | 'OTHERS';
+          readonly input:
+            'WALLET_FUNDING' | 'FAILED_OR_PENDING_TRANSACTION' | 'ACCOUNT_OR_LOGIN' | 'OTHERS';
+        };
+      };
       readonly Transaction: {
         readonly status: {
           readonly output: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REVERSED';
@@ -345,6 +357,18 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
         readonly input: 'PENDING' | 'COMPLETED' | 'REWARDED' | 'CANCELLED';
+      };
+    };
+    readonly SupportTicket: {
+      readonly status: {
+        readonly output: 'OPEN' | 'REPLIED' | 'RESOLVED' | 'CLOSED';
+        readonly input: 'OPEN' | 'REPLIED' | 'RESOLVED' | 'CLOSED';
+      };
+      readonly topic: {
+        readonly output:
+          'WALLET_FUNDING' | 'FAILED_OR_PENDING_TRANSACTION' | 'ACCOUNT_OR_LOGIN' | 'OTHERS';
+        readonly input:
+          'WALLET_FUNDING' | 'FAILED_OR_PENDING_TRANSACTION' | 'ACCOUNT_OR_LOGIN' | 'OTHERS';
       };
     };
     readonly Transaction: {
@@ -424,6 +448,25 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_SupportTicket = {
+    closedAt: FieldOutputTypes['public']['SupportTicket']['closedAt'];
+    createdAt: FieldOutputTypes['public']['SupportTicket']['createdAt'];
+    id: FieldOutputTypes['public']['SupportTicket']['id'];
+    message: FieldOutputTypes['public']['SupportTicket']['message'];
+    repliedAt: FieldOutputTypes['public']['SupportTicket']['repliedAt'];
+    repliedById: FieldOutputTypes['public']['SupportTicket']['repliedById'];
+    resolutionNote: FieldOutputTypes['public']['SupportTicket']['resolutionNote'];
+    resolvedAt: FieldOutputTypes['public']['SupportTicket']['resolvedAt'];
+    status: FieldOutputTypes['public']['SupportTicket']['status'];
+    ticketCode: FieldOutputTypes['public']['SupportTicket']['ticketCode'];
+    topic: FieldOutputTypes['public']['SupportTicket']['topic'];
+    transactionReference: FieldOutputTypes['public']['SupportTicket']['transactionReference'];
+    updatedAt: FieldOutputTypes['public']['SupportTicket']['updatedAt'];
+    userId: FieldOutputTypes['public']['SupportTicket']['userId'];
+    repliedBy: public_User | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'repliedBy' | 'user';
+  };
   export type public_Transaction = {
     amount: FieldOutputTypes['public']['Transaction']['amount'];
     createdAt: FieldOutputTypes['public']['Transaction']['createdAt'];
@@ -481,6 +524,7 @@ export declare const models: {
     EmailVerification: Models.public_EmailVerification;
     Referral: Models.public_Referral;
     Session: Models.public_Session;
+    SupportTicket: Models.public_SupportTicket;
     Transaction: Models.public_Transaction;
     User: Models.public_User;
     Wallet: Models.public_Wallet;
@@ -795,6 +839,170 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Session';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SupportTicket: {
+              columns: {
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly message: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly repliedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly repliedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly resolutionNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly resolvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'OPEN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly ticketCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly topic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly transactionReference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['ticketCode'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'SupportTicket_repliedById_idx_59750cdd';
+                  readonly prefix: 'SupportTicket_repliedById_idx';
+                  readonly columns: readonly ['repliedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_status_createdAt_idx_58610442';
+                  readonly prefix: 'SupportTicket_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_status_idx_e98638ab';
+                  readonly prefix: 'SupportTicket_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_transactionReference_idx_19c5095b';
+                  readonly prefix: 'SupportTicket_transactionReference_idx';
+                  readonly columns: readonly ['transactionReference'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'SupportTicket_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SupportTicket_userId_idx_a489d58a';
+                  readonly prefix: 'SupportTicket_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
+                    readonly columns: readonly ['repliedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SupportTicket';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -1135,6 +1343,19 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['USER', 'ADMIN'];
             };
+            readonly SupportTopic: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'WALLET_FUNDING',
+                'FAILED_OR_PENDING_TRANSACTION',
+                'ACCOUNT_OR_LOGIN',
+                'OTHERS',
+              ];
+            };
+            readonly TicketStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['OPEN', 'REPLIED', 'RESOLVED', 'CLOSED'];
+            };
             readonly TransactionStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'SUCCESS', 'FAILED', 'REVERSED'];
@@ -1177,6 +1398,10 @@ type ContractBase = Omit<
     };
     readonly Referral: { readonly namespace: 'public' & NamespaceId; readonly model: 'Referral' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly SupportTicket: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportTicket';
+    };
     readonly Transaction: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Transaction';
@@ -1425,6 +1650,126 @@ type ContractBase = Omit<
                 readonly lastUsedAt: { readonly column: 'lastUsedAt' };
                 readonly pushToken: { readonly column: 'pushToken' };
                 readonly refreshTokenHash: { readonly column: 'refreshTokenHash' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly SupportTicket: {
+            readonly fields: {
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repliedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly repliedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolutionNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ticketCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly transactionReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly repliedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['repliedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SupportTicket';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly message: { readonly column: 'message' };
+                readonly repliedAt: { readonly column: 'repliedAt' };
+                readonly repliedById: { readonly column: 'repliedById' };
+                readonly resolutionNote: { readonly column: 'resolutionNote' };
+                readonly resolvedAt: { readonly column: 'resolvedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly ticketCode: { readonly column: 'ticketCode' };
+                readonly topic: { readonly column: 'topic' };
+                readonly transactionReference: { readonly column: 'transactionReference' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -1769,6 +2114,27 @@ type ContractBase = Omit<
               { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
             ];
           };
+          readonly SupportTopic: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'WALLET_FUNDING'; readonly value: 'WALLET_FUNDING' },
+              {
+                readonly name: 'FAILED_OR_PENDING_TRANSACTION';
+                readonly value: 'FAILED_OR_PENDING_TRANSACTION';
+              },
+              { readonly name: 'ACCOUNT_OR_LOGIN'; readonly value: 'ACCOUNT_OR_LOGIN' },
+              { readonly name: 'OTHERS'; readonly value: 'OTHERS' },
+            ];
+          };
+          readonly TicketStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'OPEN'; readonly value: 'OPEN' },
+              { readonly name: 'REPLIED'; readonly value: 'REPLIED' },
+              { readonly name: 'RESOLVED'; readonly value: 'RESOLVED' },
+              { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
+            ];
+          };
           readonly TransactionStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1822,6 +2188,21 @@ type ContractBase = Omit<
           readonly Role: readonly [
             { readonly name: 'USER'; readonly value: 'USER' },
             { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+          ];
+          readonly SupportTopic: readonly [
+            { readonly name: 'WALLET_FUNDING'; readonly value: 'WALLET_FUNDING' },
+            {
+              readonly name: 'FAILED_OR_PENDING_TRANSACTION';
+              readonly value: 'FAILED_OR_PENDING_TRANSACTION';
+            },
+            { readonly name: 'ACCOUNT_OR_LOGIN'; readonly value: 'ACCOUNT_OR_LOGIN' },
+            { readonly name: 'OTHERS'; readonly value: 'OTHERS' },
+          ];
+          readonly TicketStatus: readonly [
+            { readonly name: 'OPEN'; readonly value: 'OPEN' },
+            { readonly name: 'REPLIED'; readonly value: 'REPLIED' },
+            { readonly name: 'RESOLVED'; readonly value: 'RESOLVED' },
+            { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
           ];
           readonly TransactionStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
@@ -1946,6 +2327,31 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Session';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SupportTicket';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SupportTicket';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

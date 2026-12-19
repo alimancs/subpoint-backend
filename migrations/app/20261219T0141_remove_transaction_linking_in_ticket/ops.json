@@ -1,0 +1,52 @@
+[
+  {
+    "id": "dropConstraint.SupportTicket.SupportTicket_transactionReference_fkey",
+    "label": "Drop constraint \"SupportTicket_transactionReference_fkey\" on \"SupportTicket\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SupportTicket_transactionReference_fkey",
+        "table": "SupportTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SupportTicket_transactionReference_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_transactionReference_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"SupportTicket_transactionReference_fkey\" on \"SupportTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"SupportTicket_transactionReference_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SupportTicket\" DROP CONSTRAINT \"SupportTicket_transactionReference_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SupportTicket_transactionReference_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SupportTicket_transactionReference_fkey",
+          "public",
+          "\"public\".\"SupportTicket\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"SupportTicket_transactionReference_fkey\" on \"SupportTicket\""
+        }
+      }
+    ]
+  }
+]

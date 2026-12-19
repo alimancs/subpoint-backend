@@ -175,3 +175,51 @@ enum TransactionType {
   EDUCATION
   WALLET_FUNDING
 }
+
+// use prisma-8
+
+enum SupportTopic {
+  WALLET_FUNDING
+  FAILED_OR_PENDING_TRANSACTION
+  ACCOUNT_OR_LOGIN
+  OTHERS
+}
+
+enum TicketStatus {
+  OPEN         // submitted, not yet replied to
+  REPLIED      // agent replied via email
+  RESOLVED     // issue fixed
+  CLOSED       // archived
+}
+
+
+model SupportTicket {
+  id         String        @id @onCreate(cuid(2))
+  ticketCode String        @unique              // public ID shown to user / in email subject
+
+  userId     String
+  user       User          @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+
+  topic      SupportTopic
+  message    String   
+
+  status     TicketStatus  @default(OPEN)
+
+  transactionReference String?
+
+  repliedAt      DateTime?                      // when the email reply was sent
+  repliedById    String?                        // which agent sent the reply
+  repliedBy      User?     @relation("RepliedTickets", fields: [repliedById], references: [id], onDelete: SetNull)
+  resolutionNote String?                        // internal note of what was done (optional)
+
+  resolvedAt DateTime?
+  closedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status])
+  @@index([transactionReference])
+}

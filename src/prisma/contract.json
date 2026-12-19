@@ -16,6 +16,10 @@
       "model": "Session",
       "namespace": "public"
     },
+    "SupportTicket": {
+      "model": "SupportTicket",
+      "namespace": "public"
+    },
     "Transaction": {
       "model": "Transaction",
       "namespace": "public"
@@ -106,6 +110,48 @@
               {
                 "name": "ADMIN",
                 "value": "ADMIN"
+              }
+            ]
+          },
+          "SupportTopic": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "WALLET_FUNDING",
+                "value": "WALLET_FUNDING"
+              },
+              {
+                "name": "FAILED_OR_PENDING_TRANSACTION",
+                "value": "FAILED_OR_PENDING_TRANSACTION"
+              },
+              {
+                "name": "ACCOUNT_OR_LOGIN",
+                "value": "ACCOUNT_OR_LOGIN"
+              },
+              {
+                "name": "OTHERS",
+                "value": "OTHERS"
+              }
+            ]
+          },
+          "TicketStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "OPEN",
+                "value": "OPEN"
+              },
+              {
+                "name": "REPLIED",
+                "value": "REPLIED"
+              },
+              {
+                "name": "RESOLVED",
+                "value": "RESOLVED"
+              },
+              {
+                "name": "CLOSED",
+                "value": "CLOSED"
               }
             ]
           },
@@ -595,6 +641,217 @@
               },
               "namespaceId": "public",
               "table": "Session"
+            }
+          },
+          "SupportTicket": {
+            "fields": {
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "repliedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "repliedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resolutionNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resolvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TicketStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "ticketCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "topic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SupportTopic",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "transactionReference": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "repliedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "repliedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "closedAt": {
+                  "column": "closedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "repliedAt": {
+                  "column": "repliedAt"
+                },
+                "repliedById": {
+                  "column": "repliedById"
+                },
+                "resolutionNote": {
+                  "column": "resolutionNote"
+                },
+                "resolvedAt": {
+                  "column": "resolvedAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "ticketCode": {
+                  "column": "ticketCode"
+                },
+                "topic": {
+                  "column": "topic"
+                },
+                "transactionReference": {
+                  "column": "transactionReference"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SupportTicket"
             }
           },
           "Transaction": {
@@ -1533,6 +1790,233 @@
                 }
               ]
             },
+            "SupportTicket": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('OPEN', 'REPLIED', 'RESOLVED', 'CLOSED')",
+                  "name": "SupportTicket_status_check_934ec507",
+                  "prefix": "SupportTicket_status_check"
+                },
+                {
+                  "expression": "\"topic\" IN ('WALLET_FUNDING', 'FAILED_OR_PENDING_TRANSACTION', 'ACCOUNT_OR_LOGIN', 'OTHERS')",
+                  "name": "SupportTicket_topic_check_7d1954ec",
+                  "prefix": "SupportTicket_topic_check"
+                }
+              ],
+              "columns": {
+                "closedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "repliedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "repliedById": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resolutionNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "resolvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "OPEN"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TicketStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "ticketCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "topic": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SupportTopic",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "transactionReference": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SupportTicket_repliedById_idx_59750cdd"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "repliedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SupportTicket_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SupportTicket"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repliedById"
+                  ],
+                  "name": "SupportTicket_repliedById_idx_59750cdd",
+                  "prefix": "SupportTicket_repliedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "SupportTicket_status_createdAt_idx_58610442",
+                  "prefix": "SupportTicket_status_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "SupportTicket_status_idx_e98638ab",
+                  "prefix": "SupportTicket_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "transactionReference"
+                  ],
+                  "name": "SupportTicket_transactionReference_idx_19c5095b",
+                  "prefix": "SupportTicket_transactionReference_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "createdAt"
+                  ],
+                  "name": "SupportTicket_userId_createdAt_idx_f726f04a",
+                  "prefix": "SupportTicket_userId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "SupportTicket_userId_idx_a489d58a",
+                  "prefix": "SupportTicket_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "ticketCode"
+                  ]
+                }
+              ]
+            },
             "Transaction": {
               "checks": [
                 {
@@ -1980,6 +2464,24 @@
                 "ADMIN"
               ]
             },
+            "SupportTopic": {
+              "kind": "valueSet",
+              "values": [
+                "WALLET_FUNDING",
+                "FAILED_OR_PENDING_TRANSACTION",
+                "ACCOUNT_OR_LOGIN",
+                "OTHERS"
+              ]
+            },
+            "TicketStatus": {
+              "kind": "valueSet",
+              "values": [
+                "OPEN",
+                "REPLIED",
+                "RESOLVED",
+                "CLOSED"
+              ]
+            },
             "TransactionStatus": {
               "kind": "valueSet",
               "values": [
@@ -2016,10 +2518,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cb8677f372a636fcca8a4f9bfee50477efc0a22b3b5d7996c023890aa003b27c"
+    "storageHash": "ad8eb6feced391952663d4e88f9a7507b5b493f9876bcf30df54f3cb113437e7"
   },
   "execution": {
-    "executionHash": "5c9ed1c2d888e8848c3b30889edd43216be534268debc732185da860a8df3b50",
+    "executionHash": "45bf06d1d2ddbd5f12906979a933a719f673c050cf4fcd8000f08bdc66fed23f",
     "mutations": {
       "defaults": [
         {
@@ -2114,6 +2616,38 @@
           },
           "ref": {
             "entry": "Session",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "SupportTicket",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "SupportTicket",
             "field": "updatedAt",
             "namespace": "public"
           }

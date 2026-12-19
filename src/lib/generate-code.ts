@@ -54,3 +54,31 @@ export async function generateReferralCode(
     `Could not allocate a unique referral code for "${fullName}" after ${maxAttempts} attempts`,
   );
 }
+
+
+/**
+ * Generate a ticket code unique against the DB.
+ * Format: {BASE}{4 digits + 2 letters}  → e.g. "ADA7K92Q", length 9.
+ *
+ * @param fullName  used to seed the human-readable prefix
+ * @param maxAttempts  how many collisions to tolerate before giving up
+ * @throws Error if no unique code could be allocated
+ */
+export async function generateTicketCode(
+  fullName:string,
+  maxAttempts = 20,
+): Promise<string> {
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const base = nameBase(fullName);
+    const code = `${base}${Math.floor(100000000000 + Math.random() * 900000000000)}`;
+    // is the real guarantee — this read just avoids a wasted insert.
+    const clash = await db.orm.public.SupportTicket.whereUnique({ ticketCode: code }).first();
+
+    if (!clash) return code;
+  }
+
+  throw new Error(
+    `Could not allocate a unique ticket code for "${fullName}" after ${maxAttempts} attempts`,
+  );
+}

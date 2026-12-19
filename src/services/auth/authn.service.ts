@@ -2,7 +2,7 @@ import { isEmail, normalizeNigerianPhone, parseIdentifier } from "../../common/u
 import { generateSessionTokens, tokenFromString } from "../../lib/auth/token.js";
 import { SignUpPayload } from "../../lib/auth/types.js";
 import { sendOtpEmailService } from "../../lib/email/client.js";
-import { generateReferralCode } from "../../lib/referral-code.js";
+import { generateReferralCode } from "../../lib/generate-code.js";
 import { db } from "../../prisma/db.js";
 import bcrypt from "bcryptjs";
 
