@@ -17,9 +17,11 @@ export async function getMe(req:Request, res:Response) {
         }
 
         const me = {
+            id:user.id,
             email:user.email,
             fullName:user.fullName,
             phone:user.phone,
+            avatarUrl:undefined,
             marketingOptIn:user.marketingOptIn,
             memberSince:user.createdAt,
             emailVerified:user.emailVerified
