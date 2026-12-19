@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { accountDelete, getMe, requestAccountDelete, updateAccounPassword, updateAccounPin, updateMe } from "../controllers/auth/user.controller.js";
 import walletRoute from "./wallet.route.js";
+import referralsRoute from "./referrals.route.js";
 
 const router = Router();
 
@@ -14,5 +15,7 @@ router.delete("/delete", accountDelete);
 
 router.patch("/password", updateAccounPassword);
 router.patch("/pin", updateAccounPin);
+
+router.use("/referrals", referralsRoute);
 
 export default router;
